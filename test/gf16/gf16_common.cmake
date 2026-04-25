@@ -61,6 +61,7 @@ set(GF16_CPP_SOURCES
 	${GF16_DIR}/gf16_shuffle128_sve.cpp
 	${GF16_DIR}/gf16_shuffle128_sve2.cpp
 	${GF16_DIR}/gf16_shuffle512_sve2.cpp
+	${GF16_DIR}/gf16_xor_aarch64.cpp
 	${GF16_DIR}/gf16_xor_avx2.cpp
 	${GF16_DIR}/gf16_xor_avx512.cpp
 	${GF16_DIR}/gf16_xor_sse2.cpp
@@ -118,6 +119,8 @@ if(ENABLE_INVERT)
 endif()
 
 if(NOT MSVC)
+	find_package(Threads REQUIRED)
+	target_link_libraries(gf16_cpp Threads::Threads)
 	# posix_memalign may require _POSIX_C_SOURCE, but doing that on FreeBSD causes MAP_ANON* to disappear
 	# try to work around this by checking if posix_memalign exists without the define
 	include(CheckSymbolExists)

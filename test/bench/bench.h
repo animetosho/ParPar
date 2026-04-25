@@ -108,6 +108,7 @@ static Galois16Methods gf16_method_from_string(const std::string& val) {
 	if(val == "xorjit-sse") return GF16_XOR_JIT_SSE2;
 	if(val == "xorjit-avx2") return GF16_XOR_JIT_AVX2;
 	if(val == "xorjit-avx512") return GF16_XOR_JIT_AVX512;
+	if(val == "xorjit-aarch64") return GF16_XOR_JIT_AARCH64;
 	if(val == "affine-sse") return GF16_AFFINE_GFNI;
 	if(val == "affine-avx2") return GF16_AFFINE_AVX2;
 	if(val == "affine-avx512") return GF16_AFFINE_AVX512;

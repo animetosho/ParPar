@@ -437,6 +437,13 @@ Galois16MethodInfo Galois16Mul::info(Galois16Methods _method) {
 			}
 			_info.stride = _info.alignment*16;
 		} break;
+		case GF16_XOR_JIT_AARCH64:
+			_info.alignment = 32;
+			_info.prefetchDownscale = 1;
+			_info.stride = 256;
+			_info.cksumSize = 16;
+			_info.idealInputMultiple = 1;
+		break;
 		
 		case GF16_LOOKUP_SSE2:
 			_info.alignment = 16;
@@ -473,6 +480,9 @@ Galois16MethodInfo Galois16Mul::info(Galois16Methods _method) {
 		break;
 		case GF16_XOR_JIT_AVX512:
 			_info.idealChunkSize = 48*1024; // peak on Skylake-X
+		break;
+		case GF16_XOR_JIT_AARCH64:
+			_info.idealChunkSize = 32*1024;
 		break;
 		case GF16_LOOKUP:
 		case GF16_LOOKUP_SSE2:
@@ -1344,6 +1354,37 @@ void Galois16Mul::setupMethod(Galois16Methods _method) {
 			METHOD_REQUIRES(1, 0)
 #endif
 		} break;
+		case GF16_XOR_JIT_AARCH64:
+#if defined(__aarch64__) && defined(__ARM_NEON) && !defined(_WIN32) && defined(__BYTE_ORDER__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__) && (defined(__LP64__) || (defined(UINTPTR_MAX) && UINTPTR_MAX == UINT64_MAX)) && !defined(PARPAR_SLIM_GF16)
+			METHOD_REQUIRES(gf16_available_neon, gf16_xor_is_available_aarch64())
+			scratch = gf16_xor_jit_init_aarch64(GF16_POLYNOMIAL, GF16_XOR_JIT_STRAT_NONE);
+			METHOD_REQUIRES(1, scratch)
+			SET_FOR_INVERT(_mul, gf16_xor_jit_mul_aarch64);
+			_mul_add = &gf16_xor_jit_muladd_aarch64;
+			_mul_add_pf = &gf16_xor_jit_muladd_prefetch_aarch64;
+			SET_FOR_INVERT(_mul_add_multi, gf16_xor_jit_muladd_multi_aarch64);
+			SET_FOR_INVERT(_mul_add_multi_stridepf, gf16_xor_jit_muladd_multi_stridepf_aarch64);
+			_blkmac_packed = &gf16_xor_jit_blkmac_packed_aarch64;
+			_blkmac_packpf = &gf16_xor_jit_blkmac_packpf_aarch64;
+			SET_BASIC_OP(add_multi, gf_add_multi_neon);
+			SET_BASIC_OP(add_multi_packed, gf_add_multi_packed_xor_aarch64);
+			add_multi_packpf = &gf_add_multi_packpf_xor_aarch64;
+			SET_FOR_INVERT(prepare, gf16_xor_prepare_aarch64);
+			SET_BASIC_OP(prepare_packed, gf16_xor_prepare_packed_aarch64);
+			prepare_packed_cksum = &gf16_xor_prepare_packed_cksum_aarch64;
+			prepare_partial_packsum = &gf16_xor_prepare_partial_packsum_aarch64;
+			SET_FOR_INVERT(finish, gf16_xor_finish_aarch64);
+			SET_BASIC_OP(finish_packed, gf16_xor_finish_packed_aarch64);
+			finish_packed_cksum = &gf16_xor_finish_packed_cksum_aarch64;
+			finish_partial_packsum = &gf16_xor_finish_partial_packsum_aarch64;
+			SET_FOR_OPENCL(copy_cksum, gf16_cksum_copy_neon);
+			SET_FOR_OPENCL(copy_cksum_check, gf16_cksum_copy_check_neon);
+			SET_FOR_OPENCL(finish_grp2_cksum, gf16_grp2_finish_neon);
+			SET_FOR_INVERT(replace_word, gf16_xor16_replace_word_aarch64);
+#else
+			METHOD_REQUIRES(1, 0)
+#endif
+		break;
 		
 		case GF16_LOOKUP_SSE2:
 			SET_FOR_INVERT(_mul, gf16_lookup_mul_sse2);
@@ -1490,7 +1531,8 @@ void* Galois16Mul::mutScratch_alloc() const {
 			return gf16_xor_jit_init_mut_avx2();
 		case GF16_XOR_JIT_AVX512:
 			return gf16_xor_jit_init_mut_avx512();
-		break;
+		case GF16_XOR_JIT_AARCH64:
+			return gf16_xor_jit_init_mut_aarch64();
 		default:
 			return NULL;
 	}
@@ -1501,6 +1543,9 @@ void Galois16Mul::mutScratch_free(void* mutScratch) const {
 		case GF16_XOR_JIT_AVX2:
 		case GF16_XOR_JIT_AVX512:
 			gf16_xor_jit_uninit(mutScratch);
+		break;
+		case GF16_XOR_JIT_AARCH64:
+			gf16_xor_jit_uninit_aarch64(mutScratch);
 		break;
 		default: break;
 	}
@@ -1675,6 +1720,10 @@ std::vector<Galois16Methods> Galois16Mul::availableMethods(bool checkCpuid) {
 #endif
 #ifdef PLATFORM_ARM
 	const GF16CpuCap caps(checkCpuid);
+	#if defined(__aarch64__) && defined(__ARM_NEON) && !defined(_WIN32) && defined(__BYTE_ORDER__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__) && (defined(__LP64__) || (defined(UINTPTR_MAX) && UINTPTR_MAX == UINT64_MAX)) && !defined(PARPAR_SLIM_GF16)
+	if(gf16_xor_is_available_aarch64() && gf16_available_neon && caps.hasNEON)
+		ret.push_back(GF16_XOR_JIT_AARCH64);
+	#endif
 	if(gf16_available_neon && caps.hasNEON) {
 		#if !defined(PARPAR_SLIM_GF16)
 		ret.push_back(GF16_SHUFFLE_NEON);

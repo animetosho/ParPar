@@ -260,6 +260,25 @@ int main(int argc, char** argv) {
 						print_mem_region(dst+regionSize/2, 0, stride>>1);
 						return 1;
 					}
+					// test in-situ prepare not aligned to stride (AArch64 XOR-JIT supports unaligned in-situ prepare)
+					if(g.info().id == GF16_XOR_JIT_AARCH64) {
+						for(int offset = -(int)stride+1; offset < 0; offset += 17) {
+							memset(dst, seed&0xff, REGION_SIZE);
+							memcpy(dst, src, regionSize + offset);
+							g.prepare(dst, dst, regionSize + offset);
+							g.finish(dst, regionSize);
+							if(memcmp(dst, src, regionSize + offset)) {
+								std::cout << "Prepare/finish in-situ misaligned (" << offset << ") failure: " << g.info().name << std::endl;
+								display_mem_diff(src, dst, regionSize/2);
+								return 1;
+							}
+							if(memcmp((uint8_t*)dst + regionSize + offset, zeroes, -offset)) {
+								std::cout << "Prepare/finish in-situ misaligned zero-fill (" << offset << ") failure: " << g.info().name << std::endl;
+								print_mem_region(dst, (regionSize-stride)>>1, regionSize>>1);
+								return 1;
+							}
+						}
+					}
 				}
 			}
 			

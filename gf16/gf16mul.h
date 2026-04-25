@@ -70,7 +70,8 @@ enum Galois16Methods {
 	GF16_CLMUL_NEON,
 	GF16_CLMUL_SHA3,
 	GF16_CLMUL_SVE2,
-	GF16_CLMUL_RVV
+	GF16_CLMUL_RVV,
+	GF16_XOR_JIT_AARCH64
 	// TODO: consider non-transforming shuffle/affine
 };
 static const char* Galois16MethodsText[] = {
@@ -105,7 +106,8 @@ static const char* Galois16MethodsText[] = {
 	"CLMul (NEON)",
 	"CLMul (SHA3)",
 	"CLMul (SVE2)",
-	"CLMul (RVV+Zvbc)"
+	"CLMul (RVV+Zvbc)",
+	"Xor-Jit (AArch64)"
 };
 
 typedef struct {

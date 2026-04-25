@@ -47,6 +47,7 @@ FUNCS(v2i3_avx2);
 FUNCS(v1i6_avx512);
 FUNCS(shuffle_neon);
 FUNCS(clmul_neon);
+FUNCS(xor_aarch64);
 FUNCS(sve);
 FUNCS(v1i6_sve2);
 FUNCS(v2i3_sve2);
