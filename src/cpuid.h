@@ -219,15 +219,14 @@ static uint64_t pp_hwprobe(uint64_t k) {
 // Linux RISC-V extension constants: https://github.com/torvalds/linux/blob/master/arch/riscv/include/uapi/asm/hwprobe.h
 #   define CPU_HAS_Zvbc (pp_hwprobe(RISCV_HWPROBE_KEY_IMA_EXT_0) & (1 << 18) /*RISCV_HWPROBE_EXT_ZVBC*/)
 #   define CPU_HAS_Zbkc (pp_hwprobe(RISCV_HWPROBE_KEY_IMA_EXT_0) & ((1 << 7) /*RISCV_HWPROBE_EXT_ZBC*/ | (1 << 9) /*RISCV_HWPROBE_EXT_ZBKC*/))
-#  else
-#   ifdef RISCV_ISA_EXT_ZVBC
-// TODO: RISCV_ISA_EXT_ZVBC is defined as 57 -> this doesn't work on RV32? [ref https://github.com/torvalds/linux/blob/master/arch/riscv/include/asm/hwcap.h]
+#  elif (defined(__FreeBSD__) || defined(__OpenBSD__)) && defined(AT_HWCAP2)
+#   ifdef HWCAP2_ISA_ZVBC
 #    undef CPU_HAS_Zvbc
-#    define CPU_HAS_Zvbc (getauxval(AT_HWCAP) & (1 << RISCV_ISA_EXT_ZVBC))
+#    define CPU_HAS_Zvbc (getauxval(AT_HWCAP2) & HWCAP2_ISA_ZVBC)
 #   endif
-#   if defined(RISCV_ISA_EXT_ZBC) && defined(RISCV_ISA_EXT_ZBKC)
+#   ifdef HWCAP2_ISA_ZBC
 #    undef CPU_HAS_Zbkc
-#    define CPU_HAS_Zbkc (getauxval(AT_HWCAP) & ((1 << RISCV_ISA_EXT_ZBC) | (1 << RISCV_ISA_EXT_ZBKC)))
+#    define CPU_HAS_Zbkc (getauxval(AT_HWCAP2) & HWCAP2_ISA_ZBC)
 #   endif
 #  endif
 # endif
