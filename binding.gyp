@@ -23,7 +23,7 @@
       }],
       ['OS!="win"', {
         "variables": {
-          "missing_memalign%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -c src/test_alignalloc.c -std=c99 -o /dev/null -Werror 2>/dev/null || echo failed)",
+          "missing_memalign%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -c src/test_alignalloc.cpp -o /dev/null -Werror 2>/dev/null || echo failed)",
           "supports_cpp14%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E hasher/hasher.cpp -std=c++14 2>/dev/null || true)"
         },
         "conditions": [
@@ -32,7 +32,7 @@
             {"variables": {"cpp_std": "-std=c++11"}}
           ],
           ['missing_memalign!=""', {
-            "cflags_c": ["-D_POSIX_C_SOURCE=200112L"],
+            "defines": ["_POSIX_C_SOURCE=200112L"],
           }],
           ['enable_sanitizer!=1', {
             "configurations": {"Release": {
@@ -58,7 +58,6 @@
         ]
       }],
     ],
-    "cflags_c": ["-std=c99", "-D_DARWIN_C_SOURCE", "-D_GNU_SOURCE", "-D_DEFAULT_SOURCE"],
     "defines": ["PARPAR_ENABLE_HASHER_MULTIMD5", "PARPAR_ENABLE_HASHER_MD5CRC", "PARPAR_OPENCL_SUPPORT"],
     "msvs_settings": {"VCCLCompilerTool": {"Optimization": "MaxSpeed"}}
   },
@@ -66,15 +65,22 @@
     {
       "target_name": "parpar_gf",
       "dependencies": [
-        "parpar_gf_c", "gf16", "gf16_generic", "gf16_sse2", "gf16_ssse3", "gf16_avx", "gf16_avx2", "gf16_avx512", "gf16_vbmi", "gf16_gfni", "gf16_gfni_avx2", "gf16_gfni_avx512", "gf16_bmm", "gf16_neon", "gf16_sha3", "gf16_sve", "gf16_sve2", "gf16_rvv", "gf16_rvv_zvbc",
+        "gf16", "gf16_generic", "gf16_sse2", "gf16_ssse3", "gf16_avx", "gf16_avx2", "gf16_avx512", "gf16_vbmi", "gf16_gfni", "gf16_gfni_avx2", "gf16_gfni_avx512", "gf16_bmm", "gf16_neon", "gf16_sha3", "gf16_sve", "gf16_sve2", "gf16_rvv", "gf16_rvv_zvbc",
         "hasher", "hasher_sse2", "hasher_clmul", "hasher_xop", "hasher_bmi1", "hasher_avx2", "hasher_avx512", "hasher_avx512vl", "hasher_armcrc", "hasher_neon", "hasher_neoncrc", "hasher_sve2", "hasher_rvzbc"
       ],
-      "sources": ["src/gf.cc", "gf16/controller.cpp", "gf16/controller_cpu.cpp", "gf16/controller_ocl.cpp", "gf16/controller_ocl_init.cpp"],
+      "sources": [
+        "src/gf.cc",
+        "gf16/controller.cpp",
+        "gf16/controller_cpu.cpp",
+        "gf16/controller_ocl.cpp",
+        "gf16/controller_ocl_init.cpp",
+        "gf16/opencl-include/cl.cpp"
+      ],
       "include_dirs": ["gf16", "gf16/opencl-include"],
       "cflags!": ["-fno-exceptions"],
       "cxxflags!": ["-fno-exceptions"],
       "cflags_cc!": ["-fno-exceptions"],
-      "defines": ["USE_LIBUV"],
+      "defines": ["USE_LIBUV", "PARPAR_LIBDL_SUPPORT"],
       "cflags": ["-fexceptions"],
       "xcode_settings": {
         "OTHER_CFLAGS!": ["-fno-exceptions"],
@@ -109,42 +115,26 @@
       ]
     },
     {
-      "target_name": "parpar_gf_c",
-      "type": "static_library",
-      "defines": ["NDEBUG", "PARPAR_LIBDL_SUPPORT"],
-      "sources": ["gf16/opencl-include/cl.c"],
-      "include_dirs": ["gf16/opencl-include"],
-      "cflags": ["-Wno-unused-function", "-std=c99"],
-      "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-      "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
-      }
-    },
-    {
       "target_name": "hasher",
       "type": "static_library",
       "defines": ["NDEBUG"],
-      "sources": ["hasher/hasher.cpp", "hasher/hasher_input.cpp", "hasher/hasher_md5crc.cpp", "hasher/hasher_md5mb.cpp", "hasher/hasher_scalar.cpp", "hasher/tables.cpp"],
-      "dependencies": ["hasher_c"],
+      "sources": [
+        "hasher/hasher.cpp",
+        "hasher/hasher_input.cpp",
+        "hasher/hasher_md5crc.cpp",
+        "hasher/hasher_md5mb.cpp",
+        "hasher/hasher_scalar.cpp",
+        "hasher/tables.cpp",
+        
+        "hasher/crc_zeropad.cpp",
+        "hasher/md5-final.cpp"
+      ],
       "cxxflags": ["-std=c++11"],
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "cxxflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "xcode_settings": {
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
         "OTHER_CXXFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
-      },
-      "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}}
-    },
-    {
-      "target_name": "hasher_c",
-      "type": "static_library",
-      "defines": ["NDEBUG"],
-      "sources": ["hasher/crc_zeropad.c", "hasher/md5-final.c"],
-      "cflags": ["-Wno-unused-function", "-std=c99"],
-      "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-      "xcode_settings": {
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       },
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}}
     },
@@ -791,7 +781,7 @@
       "defines": ["NDEBUG"],
       "sources": [
         "gf16/gf16_affine_avx2.cpp",
-        "src/platform_warnings.c"
+        "src/platform_warnings.cpp"
       ],
       "cflags": ["-Wno-unused-function"],
       "xcode_settings": {

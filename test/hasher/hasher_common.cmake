@@ -14,11 +14,6 @@ endif()
 
 set(HASHER_DIR ../../hasher)
 set(SRC_DIR ../../src)
-set(HASHER_C_SOURCES
-	${HASHER_DIR}/crc_zeropad.c
-	${HASHER_DIR}/md5-final.c
-)
-
 set(HASHER_CPP_SOURCES
 	${HASHER_DIR}/hasher.cpp
 	${HASHER_DIR}/hasher_input.cpp
@@ -38,14 +33,15 @@ set(HASHER_CPP_SOURCES
 	${HASHER_DIR}/hasher_xop.cpp
 	${HASHER_DIR}/hasher_rvzbc.cpp
 	${HASHER_DIR}/tables.cpp
+	
+	${HASHER_DIR}/crc_zeropad.cpp
+	${HASHER_DIR}/md5-final.cpp
 )
 
 include_directories(${HASHER_DIR})
 
 add_compile_definitions(PARPAR_INVERT_SUPPORT=1)
-add_library(hasher_c STATIC ${HASHER_C_SOURCES})
 add_library(hasher STATIC ${HASHER_CPP_SOURCES})
-target_link_libraries(hasher hasher_c)
 
 if(NOT MSVC)
 	if(ENABLE_SANITIZE)
@@ -53,10 +49,7 @@ if(NOT MSVC)
 	else()
 		target_compile_options(hasher PRIVATE -fno-rtti -fno-exceptions)
 	endif()
-	target_compile_definitions(hasher_c PRIVATE _POSIX_C_SOURCE=200112L)
-	target_compile_definitions(hasher_c PRIVATE _DARWIN_C_SOURCE=)
-	target_compile_definitions(hasher_c PRIVATE _GNU_SOURCE=)
-	target_compile_definitions(hasher_c PRIVATE _DEFAULT_SOURCE=)
+	target_compile_definitions(hasher PRIVATE _POSIX_C_SOURCE=200112L)
 endif()
 
 if(MSVC)

@@ -14,17 +14,10 @@ endif()
 
 set(GF16_DIR ../../gf16)
 set(SRC_DIR ../../src)
-set(GF16_C_SOURCES
-	${GF16_DIR}/opencl-include/cl.c
-	${SRC_DIR}/platform_warnings.c
-)
-
-if(MSVC AND IS_X64)
-	ENABLE_LANGUAGE(ASM_MASM)
-	set(GF16_C_SOURCES ${GF16_C_SOURCES} ${GF16_DIR}/xor_jit_stub_masm64.asm)
-endif()
-
 set(GF16_CPP_SOURCES
+	${GF16_DIR}/opencl-include/cl.cpp
+	${SRC_DIR}/platform_warnings.cpp
+	
 	${GF16_DIR}/gf_add_avx2.cpp
 	${GF16_DIR}/gf_add_avx512.cpp
 	${GF16_DIR}/gf_add_generic.cpp
@@ -74,6 +67,11 @@ set(GF16_CPP_SOURCES
 	${GF16_DIR}/gf16pmul_vpclgfni.cpp
 	${GF16_DIR}/gf16pmul_vpclmul.cpp
 )
+if(MSVC AND IS_X64)
+	ENABLE_LANGUAGE(ASM_MASM)
+	set(GF16_CPP_SOURCES ${GF16_CPP_SOURCES} ${GF16_DIR}/xor_jit_stub_masm64.asm)
+endif()
+
 set(GF16_CTL_SOURCES
 	${GF16_DIR}/controller.cpp
 	${GF16_DIR}/controller_cpu.cpp
@@ -89,14 +87,13 @@ include_directories(${GF16_DIR}/opencl-include ${GF16_DIR})
 #	add_compile_options(-fno-exceptions)
 #endif()
 
-add_library(gf16_c STATIC ${GF16_C_SOURCES})
 add_library(gf16_cpp STATIC ${GF16_CPP_SOURCES})
 add_library(gf16_base STATIC ${GF16_DIR}/gf16mul.cpp)
 add_library(gf16_pmul STATIC ${GF16_DIR}/gf16pmul.cpp)
 add_library(gf16_inv STATIC ${GF16_DIR}/gfmat_inv.cpp)
 add_library(gf16_ctl STATIC ${GF16_CTL_SOURCES})
-target_link_libraries(gf16_base gf16_c gf16_cpp)
-target_link_libraries(gf16_pmul gf16_c gf16_cpp)
+target_link_libraries(gf16_base gf16_cpp)
+target_link_libraries(gf16_pmul gf16_cpp)
 target_link_libraries(gf16_inv gf16_base gf16_pmul)
 target_link_libraries(gf16_ctl gf16_base)
 
@@ -106,12 +103,8 @@ if(NOT MSVC)
 	include(CheckSymbolExists)
 	check_symbol_exists(posix_memalign "stdlib.h" HAVE_MEMALIGN)
 	if(NOT HAVE_MEMALIGN)
-		target_compile_definitions(gf16_c PRIVATE _POSIX_C_SOURCE=200112L)
 		target_compile_definitions(gf16_cpp PRIVATE _POSIX_C_SOURCE=200112L)
 	endif()
-	target_compile_definitions(gf16_c PRIVATE _DARWIN_C_SOURCE=)
-	target_compile_definitions(gf16_c PRIVATE _GNU_SOURCE=)
-	target_compile_definitions(gf16_c PRIVATE _DEFAULT_SOURCE=)
 	
 	if(ENABLE_SANITIZE)
 		# not supported on all platforms?
@@ -179,7 +172,7 @@ if(NOT MSVC OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
 			set_source_files_properties(${GF16_DIR}/gf16_affine_avx512.cpp PROPERTIES COMPILE_OPTIONS "-mavx512vl;-mavx512bw;-mgfni")
 			set_source_files_properties(${GF16_DIR}/gf16_affine_gfni.cpp PROPERTIES COMPILE_OPTIONS "-mssse3;-mgfni")
 			
-			set_source_files_properties(${SRC_DIR}/platform_warnings.c PROPERTIES COMPILE_OPTIONS "-mavx2;-mgfni")
+			set_source_files_properties(${SRC_DIR}/platform_warnings.cpp PROPERTIES COMPILE_OPTIONS "-mavx2;-mgfni")
 		endif()
 		CHECK_CXX_COMPILER_FLAG("-mavx512bmm" COMPILER_SUPPORTS_BMM)
 		if(COMPILER_SUPPORTS_BMM)
