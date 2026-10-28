@@ -45,12 +45,12 @@ static void gf16_bitdep_init256(void* dst, int polynomial, int genAffine) {
 	
 	
 	// pre-generate lookup tables for getting bitdeps
-	__m256i addvals = genAffine ? _mm256_set_epi8(
-		0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80
-	) : _mm256_set_epi8(
-		0x80, 0x40, 0x20, 0x10, 0x08, 0x04, 0x02, 0x01, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0x80, 0x40, 0x20, 0x10, 0x08, 0x04, 0x02, 0x01
+	__m256i addvals = genAffine ? _mm256_set_epi32(
+		0x01020408, 0x10204080, 0, 0,
+		0, 0, 0x01020408, 0x10204080
+	) : _mm256_set_epi32(
+		0x80402010, 0x08040201, 0, 0,
+		0, 0, 0x80402010, 0x08040201
 	);
 	__m256i shuf2 = _mm256_inserti128_si256(_mm256_castsi128_si256(shuf), shuf, 1);
 	for(int val=0; val<16; val++) {

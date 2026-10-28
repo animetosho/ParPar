@@ -113,9 +113,9 @@ static HEDLEY_ALWAYS_INLINE __m128i sse4_lzcnt_to_mask_epi16(__m128i v) {
 		_mm_slli_si128(v, 1),
 		_mm_cmplt_epi16(v, _mm_set1_epi16(8))
 	);
-	__m128i bits = _mm_shuffle_epi8(_mm_set_epi8(
-		0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80,
-		0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0 /* fix this case specifically */
+	__m128i bits = _mm_shuffle_epi8(_mm_set_epi32(
+		0x01020408, 0x10204080,
+		0x01020408, 0x10204000 // <- '00' instead of '80': fix this case specifically
 	), v);
 	return _mm_or_si128(bits, _mm_slli_epi16(zeroes, 15));
 }

@@ -89,8 +89,8 @@ static void gf16_bitdep_init128(void* dst, int polynomial, int genMode) {
 	polymask1 = _mm_cmpeq_epi16(_mm_setzero_si128(), polymask1);
 	polymask2 = _mm_cmpeq_epi16(_mm_setzero_si128(), polymask2);
 	
-	polymask1 = _mm_xor_si128(polymask1, _mm_set1_epi8(0xff));
-	polymask2 = _mm_xor_si128(polymask2, _mm_set1_epi8(0xff));
+	polymask1 = _mm_xor_si128(polymask1, _mm_set1_epi8(-1));
+	polymask2 = _mm_xor_si128(polymask2, _mm_set1_epi8(-1));
 	
 	// pre-generate lookup tables for getting bitdeps
 	__m128i addvals1 = genMode==GF16_BITDEP_INIT128_GEN_AFFINE ? _mm_set_epi16(0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80) : _mm_set_epi16(0x80, 0x40, 0x20, 0x10, 0x08, 0x04, 0x02, 0x01);

@@ -719,7 +719,7 @@ static HEDLEY_ALWAYS_INLINE jit_wx_pair* jit_alloc(size_t len) {
 		return NULL;
 	}
 	ret->x = mem;
-	ret->w = mem;
+	ret->w = (uint8_t*)mem;
 	ret->len = len;
 	return ret;
 }

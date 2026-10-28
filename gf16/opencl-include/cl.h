@@ -3,20 +3,11 @@
 #include <CL/cl.h>
 
 #ifndef CL_API_EXTERN
-# ifdef __cplusplus
-#  define CL_API_EXTERN extern "C"
-# else
-#  define CL_API_EXTERN extern
-# endif
+# define CL_API_EXTERN extern
 #endif
 
-#ifdef __cplusplus
-extern "C" int load_opencl();
-extern "C" int unload_opencl();
-#else
 int load_opencl();
 int unload_opencl();
-#endif
 
 /* Platform API */
 CL_API_EXTERN cl_int

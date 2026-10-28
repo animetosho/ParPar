@@ -84,6 +84,11 @@
 	#define __AVX2__ 1
 # endif
 
+# if !defined(_MM_PERM_BADC) && (_MSC_VER < 1914)
+// this is missing in 19.10, available in 19.14; unsure about versions inbetween
+#  define _MM_PERM_BADC _MM_SHUFFLE(1,0,3,2)
+# endif
+
 # ifdef PLATFORM_AMD64
 /* AVX512 requires VS 15.3 */
 #  if !defined(__AVX512F__) && (_MSC_VER >= 1911 && defined(__AVX__))

@@ -20,8 +20,8 @@ extern "C" void gf16_xor_jit_stub(intptr_t src, intptr_t dEnd, intptr_t dest, in
 #  ifdef __AVX2__
 #   define gf16_xor512_jit_stub gf16_xor256_jit_stub
 #   define gf16_xor512_jit_multi_stub gf16_xor256_jit_multi_stub
-extern void gf16_xor256_jit_stub(intptr_t src, intptr_t dEnd, intptr_t dest, intptr_t pf, void* fn);
-extern void gf16_xor256_jit_multi_stub(intptr_t dst, intptr_t dstEnd, const void** src, void* fn);
+extern "C" void gf16_xor256_jit_stub(intptr_t src, intptr_t dEnd, intptr_t dest, intptr_t pf, void* fn);
+extern "C" void gf16_xor256_jit_multi_stub(intptr_t dst, intptr_t dstEnd, const void** src, void* fn);
 #  endif
 # else
 #  define CALL_PTR "callq *%q"

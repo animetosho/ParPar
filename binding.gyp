@@ -246,7 +246,7 @@
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch in "ia32 x64" and OS!="win"', {
-          "variables": {"supports_avx2%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E hasher/hasher_avx2.cpp -mavx2 2>/dev/null || true)"},
+          "variables": {"supports_avx2%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E hasher/hasher_avx2.cpp -mavx2 2>/dev/null || true)"},
           "conditions": [
             ['supports_avx2!=""', {
               "cflags": ["-mavx2"],
@@ -277,7 +277,7 @@
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch in "ia32 x64" and OS!="win"', {
-          "variables": {"supports_avx512f%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E hasher/hasher_avx512.cpp -mavx512f 2>/dev/null || true)"},
+          "variables": {"supports_avx512f%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E hasher/hasher_avx512.cpp -mavx512f 2>/dev/null || true)"},
           "conditions": [
             ['supports_avx512f!=""', {
               "cflags": ["-mavx512f"],
@@ -311,7 +311,7 @@
       "conditions": [
         ['target_arch in "ia32 x64" and OS!="win"', {
           "variables": {
-            "supports_avx512vl%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E hasher/hasher_avx512vl.cpp -mavx512vl -mavx512bw -mbmi2 -mpclmul 2>/dev/null || true)"
+            "supports_avx512vl%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E hasher/hasher_avx512vl.cpp -mavx512vl -mavx512bw -mbmi2 -mpclmul 2>/dev/null || true)"
           },
           "conditions": [
             ['supports_avx512vl!=""', {
@@ -444,7 +444,7 @@
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch=="arm64" and OS!="win"', {
-          "variables": {"supports_sve2%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E hasher/hasher_sve2.cpp -march=armv8-a+sve2 2>/dev/null || true)"},
+          "variables": {"supports_sve2%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E hasher/hasher_sve2.cpp -march=armv8-a+sve2 2>/dev/null || true)"},
           "conditions": [
             ['supports_sve2!=""', {
               "cflags!": ["-march=native"],
@@ -537,7 +537,7 @@
         "gf16/gf16_cksum_generic.cpp",
         "gf16/gfmat_coeff.cpp"
       ],
-      "cflags": ["-Wno-unused-function"],
+      "cflags": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
@@ -558,7 +558,7 @@
         "gf16/gf_add_sse2.cpp",
         "gf16/gf16_cksum_sse2.cpp"
       ],
-      "cflags": ["-Wno-unused-function"],
+      "cflags": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -586,7 +586,7 @@
       "sources": [
         "gf16/gf16_shuffle_ssse3.cpp"
       ],
-      "cflags": ["-Wno-unused-function"],
+      "cflags": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -611,7 +611,7 @@
       "sources": [
         "gf16/gf16_shuffle_avx.cpp"
       ],
-      "cflags": ["-Wno-unused-function"],
+      "cflags": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -640,7 +640,7 @@
         "gf16/gf_add_avx2.cpp",
         "gf16/gf16_cksum_avx2.cpp"
       ],
-      "cflags": ["-Wno-unused-function"],
+      "cflags": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -649,7 +649,7 @@
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch in "ia32 x64" and OS!="win"', {
-          "variables": {"supports_avx2%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E gf16/gf16_shuffle_avx2.c -mavx2 2>/dev/null || true)"},
+          "variables": {"supports_avx2%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E gf16/gf16_shuffle_avx2.cpp -mavx2 2>/dev/null || true)"},
           "conditions": [
             ['supports_avx2!=""', {
               "cflags": ["-mavx2"],
@@ -679,7 +679,7 @@
         "gf16/gf_add_avx512.cpp",
         "gf16/gf16_cksum_avx512.cpp"
       ],
-      "cflags": ["-Wno-unused-function"],
+      "cflags": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -688,7 +688,7 @@
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch in "ia32 x64" and OS!="win"', {
-          "variables": {"supports_avx512%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E gf16/gf16_shuffle_avx512.c -mavx512vl -mavx512bw 2>/dev/null || true)"},
+          "variables": {"supports_avx512%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E gf16/gf16_shuffle_avx512.cpp -mavx512vl -mavx512bw 2>/dev/null || true)"},
           "conditions": [
             ['supports_avx512!=""', {
               "cflags": ["-mavx512vl", "-mavx512bw"],
@@ -717,7 +717,7 @@
       "sources": [
         "gf16/gf16_shuffle_vbmi.cpp"
       ],
-      "cflags": ["-Wno-unused-function"],
+      "cflags": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -726,7 +726,7 @@
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch in "ia32 x64" and OS!="win"', {
-          "variables": {"supports_vbmi%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E gf16/gf16_shuffle_vbmi.c -mavx512vl -mavx512vbmi 2>/dev/null || true)"},
+          "variables": {"supports_vbmi%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E gf16/gf16_shuffle_vbmi.cpp -mavx512vl -mavx512vbmi 2>/dev/null || true)"},
           "conditions": [
             ['supports_vbmi!=""', {
               "cflags": ["-mavx512vl", "-mavx512vbmi"],
@@ -752,7 +752,7 @@
       "sources": [
         "gf16/gf16_affine_gfni.cpp"
       ],
-      "cflags": ["-Wno-unused-function"],
+      "cflags": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -761,7 +761,7 @@
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch in "ia32 x64" and OS!="win"', {
-          "variables": {"supports_gfni%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E gf16/gf16_affine_gfni.c -mgfni -mssse3 2>/dev/null || true)"},
+          "variables": {"supports_gfni%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E gf16/gf16_affine_gfni.cpp -mgfni -mssse3 2>/dev/null || true)"},
           "conditions": [
             ['supports_gfni!=""', {
               "cflags": ["-mgfni", "-mssse3"],
@@ -783,7 +783,7 @@
         "gf16/gf16_affine_avx2.cpp",
         "src/platform_warnings.cpp"
       ],
-      "cflags": ["-Wno-unused-function"],
+      "cflags": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -793,8 +793,8 @@
       "conditions": [
         ['target_arch in "ia32 x64" and OS!="win"', {
           "variables": {
-            "supports_gfni%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E gf16/gf16_affine_avx2.c -mgfni 2>/dev/null || true)",
-            "supports_avx2%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E gf16/gf16_affine_avx2.c -mavx2 2>/dev/null || true)"
+            "supports_gfni%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E gf16/gf16_affine_avx2.cpp -mgfni 2>/dev/null || true)",
+            "supports_avx2%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E gf16/gf16_affine_avx2.cpp -mavx2 2>/dev/null || true)"
           },
           "conditions": [
             ['supports_avx2!=""', {
@@ -827,7 +827,7 @@
       "sources": [
         "gf16/gf16_affine_avx512.cpp"
       ],
-      "cflags": ["-Wno-unused-function"],
+      "cflags": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -836,7 +836,7 @@
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch in "ia32 x64" and OS!="win"', {
-          "variables": {"supports_gfni_avx512%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E gf16/gf16_affine_avx512.c -mgfni -mavx512vl -mavx512bw 2>/dev/null || true)"},
+          "variables": {"supports_gfni_avx512%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E gf16/gf16_affine_avx512.cpp -mgfni -mavx512vl -mavx512bw 2>/dev/null || true)"},
           "conditions": [
             ['supports_gfni_avx512!=""', {
               "cflags": ["-mgfni", "-mavx512vl", "-mavx512bw"],
@@ -862,7 +862,7 @@
       "sources": [
         "gf16/gf16_affine_bmm.cpp"
       ],
-      "cflags": ["-Wno-unused-function"],
+      "cflags": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -871,7 +871,7 @@
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch in "ia32 x64" and OS!="win"', {
-          "variables": {"supports_bmm%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E gf16/gf16_affine_bmm.c -mavx512vl -mavx512bmm 2>/dev/null || true)"},
+          "variables": {"supports_bmm%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E gf16/gf16_affine_bmm.cpp -mavx512vl -mavx512bmm 2>/dev/null || true)"},
           "conditions": [
             ['supports_bmm!=""', {
               "cflags": ["-mavx512vl", "-mavx512bmm"],
@@ -900,7 +900,7 @@
         "gf16/gf_add_neon.cpp",
         "gf16/gf16_cksum_neon.cpp"
       ],
-      "cflags": ["-Wno-unused-function"],
+      "cflags": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -929,7 +929,7 @@
       "sources": [
         "gf16/gf16_clmul_sha3.cpp"
       ],
-      "cflags": ["-Wno-unused-function"],
+      "cflags": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -938,7 +938,7 @@
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch=="arm64" and OS!="win"', {
-          "variables": {"supports_sha3%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E gf16/gf16_clmul_sha3.c -march=armv8.2-a+sha3 2>/dev/null || true)"},
+          "variables": {"supports_sha3%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E gf16/gf16_clmul_sha3.cpp -march=armv8.2-a+sha3 2>/dev/null || true)"},
           "conditions": [
             ['supports_sha3!=""', {
               "cflags!": ["-march=native"],
@@ -965,7 +965,7 @@
         "gf16/gf_add_sve.cpp",
         "gf16/gf16_cksum_sve.cpp"
       ],
-      "cflags": ["-Wno-unused-function"],
+      "cflags": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -974,7 +974,7 @@
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch=="arm64" and OS!="win"', {
-          "variables": {"supports_sve%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E gf16/gf16_shuffle128_sve.c -march=armv8-a+sve 2>/dev/null || true)"},
+          "variables": {"supports_sve%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E gf16/gf16_shuffle128_sve.cpp -march=armv8-a+sve 2>/dev/null || true)"},
           "conditions": [
             ['supports_sve!=""', {
               "cflags!": ["-march=native"],
@@ -1003,7 +1003,7 @@
         "gf16/gf16_clmul_sve2.cpp",
         "gf16/gf_add_sve2.cpp"
       ],
-      "cflags": ["-Wno-unused-function"],
+      "cflags": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -1012,7 +1012,7 @@
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch=="arm64" and OS!="win"', {
-          "variables": {"supports_sve2%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E gf16/gf16_shuffle128_sve2.c -march=armv8-a+sve2 2>/dev/null || true)"},
+          "variables": {"supports_sve2%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E gf16/gf16_shuffle128_sve2.cpp -march=armv8-a+sve2 2>/dev/null || true)"},
           "conditions": [
             ['supports_sve2!=""', {
               "cflags!": ["-march=native"],
@@ -1039,7 +1039,7 @@
         "gf16/gf_add_rvv.cpp",
         "gf16/gf16_cksum_rvv.cpp"
       ],
-      "cflags": ["-Wno-unused-function"],
+      "cflags": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -1048,7 +1048,7 @@
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch=="riscv64" and OS!="win"', {
-          "variables": {"supports_rvv%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E gf16/gf16_shuffle128_rvv.c -march=rv64gcv 2>/dev/null || true)"},
+          "variables": {"supports_rvv%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E gf16/gf16_shuffle128_rvv.cpp -march=rv64gcv 2>/dev/null || true)"},
           "conditions": [
             ['supports_rvv!=""', {
               "cflags!": ["-march=native"],
@@ -1065,7 +1065,7 @@
           ]
         }],
         ['target_arch=="riscv32" and OS!="win"', {
-          "variables": {"supports_rvv%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E gf16/gf16_shuffle128_rvv.c -march=rv32gcv 2>/dev/null || true)"},
+          "variables": {"supports_rvv%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E gf16/gf16_shuffle128_rvv.cpp -march=rv32gcv 2>/dev/null || true)"},
           "conditions": [
             ['supports_rvv!=""', {
               "cflags!": ["-march=native"],
@@ -1090,7 +1090,7 @@
       "sources": [
         "gf16/gf16_clmul_rvv.cpp"
       ],
-      "cflags": ["-Wno-unused-function"],
+      "cflags": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -1099,7 +1099,7 @@
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch=="riscv64" and OS!="win"', {
-          "variables": {"supports_rvv_zvbc%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E gf16/gf16_clmul_rvv.c -march=rv64gcv_zvbc1 2>/dev/null || true)"},
+          "variables": {"supports_rvv_zvbc%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E gf16/gf16_clmul_rvv.cpp -march=rv64gcv_zvbc1 2>/dev/null || true)"},
           "conditions": [
             ['supports_rvv_zvbc!=""', {
               "cflags!": ["-march=native"],
@@ -1116,7 +1116,7 @@
           ]
         }],
         ['target_arch=="riscv32" and OS!="win"', {
-          "variables": {"supports_rvv_zvbc%": "<!(<!(echo ${CC_target:-${CC:-cc}}) -MM -E gf16/gf16_clmul_rvv.c -march=rv32gcv_zvbc1 2>/dev/null || true)"},
+          "variables": {"supports_rvv_zvbc%": "<!(<!(echo ${CXX_target:-${CXX:-c++}}) -MM -E gf16/gf16_clmul_rvv.cpp -march=rv32gcv_zvbc1 2>/dev/null || true)"},
           "conditions": [
             ['supports_rvv_zvbc!=""', {
               "cflags!": ["-march=native"],

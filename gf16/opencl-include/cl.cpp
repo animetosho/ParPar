@@ -8,7 +8,7 @@ static void* handle = NULL;
 #ifdef _WIN32
 # define WIN32_LEAN_AND_MEAN
 # include <windows.h>
-# define LOAD_FN(n) *(void**)&n = GetProcAddress(handle, #n)
+# define LOAD_FN(n) *(void**)&n = GetProcAddress(static_cast<HMODULE>(handle), #n)
 #elif defined(PARPAR_LIBDL_SUPPORT)
 # include <dlfcn.h>
 # define LOAD_FN(n) *(void**)&n = dlsym(handle, #n)
