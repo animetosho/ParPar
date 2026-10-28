@@ -16,7 +16,7 @@
 #ifdef PLATFORM_AMD64
 # ifdef _MSC_VER
 /* specified in external file, as we can't use inline ASM for 64-bit MSVC */
-extern void gf16_xor_jit_stub(intptr_t src, intptr_t dEnd, intptr_t dest, intptr_t pf, void* fn);
+extern "C" void gf16_xor_jit_stub(intptr_t src, intptr_t dEnd, intptr_t dest, intptr_t pf, void* fn);
 #  ifdef __AVX2__
 #   define gf16_xor512_jit_stub gf16_xor256_jit_stub
 #   define gf16_xor512_jit_multi_stub gf16_xor256_jit_multi_stub
@@ -144,7 +144,7 @@ struct gf16_xor_scratch {
 
 
 #ifdef __SSE2__
-typedef void*(*gf16_xorjit_write_func)(const void *HEDLEY_RESTRICT scratch, uint8_t *HEDLEY_RESTRICT jitptr, uint16_t val, const int xor, const int prefetch);
+typedef void*(*gf16_xorjit_write_func)(const void *HEDLEY_RESTRICT scratch, uint8_t *HEDLEY_RESTRICT jitptr, uint16_t val, const int add, const int prefetch);
 static HEDLEY_ALWAYS_INLINE void gf16_xorjit_write_jit(const void* scratch, uint16_t coefficient, jit_wx_pair* jit, const int mode, const int prefetch, gf16_xorjit_write_func writeFunc, const void* funcScratch) {
 	const struct gf16_xor_scratch* info = (const struct gf16_xor_scratch*)scratch;
 	uint8_t* jitWPtr = (uint8_t*)jit->w;
@@ -172,7 +172,7 @@ static HEDLEY_ALWAYS_INLINE void gf16_xorjit_write_jit(const void* scratch, uint
 		else
 			jitptr = jitTemp;
 		
-		jitptr = writeFunc(funcScratch, jitptr, coefficient, mode, prefetch);
+		jitptr = (uint8_t*)writeFunc(funcScratch, jitptr, coefficient, mode, prefetch);
 		write32(jitptr, (int32_t)((intptr_t)jitTemp - copyOffset - (intptr_t)jitptr -4));
 		jitptr[4] = 0xC3; /* ret */
 		jitptr += 5;
@@ -219,7 +219,7 @@ static HEDLEY_ALWAYS_INLINE void gf16_xorjit_write_jit(const void* scratch, uint
 			for(int i=0; i<XORDEP_JIT_CODE_SIZE; i+=64)
 				jitptr[i] = 0;
 		}
-		jitptr = writeFunc(funcScratch, jitptr, coefficient, mode, prefetch);
+		jitptr = (uint8_t*)writeFunc(funcScratch, jitptr, coefficient, mode, prefetch);
 		write32(jitptr, (int32_t)(jitWPtr - jitptr -4));
 		jitptr[4] = 0xC3; /* ret */
 	}

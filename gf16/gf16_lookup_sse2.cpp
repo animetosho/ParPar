@@ -180,10 +180,10 @@ void gf16_lookup_muladd_sse2(const void *HEDLEY_RESTRICT scratch, void *HEDLEY_R
 
 #ifdef _AVAILABLE
 static HEDLEY_ALWAYS_INLINE void gf16_lookup_prepare_block_sse2(void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src) {
-	_mm_store_si128((__m128i*)dst, _mm_loadu_si128(src));
+	_mm_store_si128((__m128i*)dst, _mm_loadu_si128((const __m128i*)src));
 }
 static HEDLEY_ALWAYS_INLINE void gf16_lookup_finish_block_sse2(void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src) {
-	_mm_storeu_si128((__m128i*)dst, _mm_load_si128(src));
+	_mm_storeu_si128((__m128i*)dst, _mm_load_si128((const __m128i*)src));
 }
 static HEDLEY_ALWAYS_INLINE void gf16_lookup_prepare_blocku(void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src, size_t remaining) {
 	memcpy(dst, src, remaining);

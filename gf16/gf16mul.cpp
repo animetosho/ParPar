@@ -2,15 +2,13 @@
 #include "gf16_global.h"
 #include <cstdlib>
 
-extern "C" {
-	#include "gf16_lookup.h"
-	#include "gf16_shuffle.h"
-	#include "gf16_clmul.h"
-	#include "gf16_affine.h"
-	#include "gf16_xor.h"
-	#include "gf_add.h"
-	#include "gf16_cksum.h"
-}
+#include "gf16_lookup.h"
+#include "gf16_shuffle.h"
+#include "gf16_clmul.h"
+#include "gf16_affine.h"
+#include "gf16_xor.h"
+#include "gf_add.h"
+#include "gf16_cksum.h"
 
 // CPUID stuff
 #include "../src/cpuid.h"

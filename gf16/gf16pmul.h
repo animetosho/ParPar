@@ -28,7 +28,6 @@ inline const char* gf16pmul_methodName() {
 
 void setup_pmul();
 
-HEDLEY_BEGIN_C_DECLS
 #define _PMUL_DECL(f) \
 	void gf16pmul_##f(void *HEDLEY_RESTRICT dst, const void* src1, const void* src2, size_t len); \
 	extern int gf16pmul_available_##f
@@ -45,7 +44,5 @@ _PMUL_DECL(rvv);
 
 unsigned gf16pmul_sve2_width();
 unsigned gf16pmul_rvv_width();
-
-HEDLEY_END_C_DECLS
 
 #endif // defined(__GF16PMUL_H__)

@@ -137,7 +137,7 @@ static HEDLEY_ALWAYS_INLINE void gf16_muladd_prefetch_single(const void *HEDLEY_
 		NULL, NULL, NULL, NULL,
 		NULL,
 		1, 1, (uint8_t*)dst + len, NULL, NULL, NULL,
-		len, &val, 2, prefetch
+		len, &val, 2, (const char*)prefetch
 	);
 }
 

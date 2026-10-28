@@ -112,7 +112,7 @@
       "target_name": "parpar_gf_c",
       "type": "static_library",
       "defines": ["NDEBUG", "PARPAR_LIBDL_SUPPORT"],
-      "sources": ["gf16/opencl-include/cl.c", "gf16/gfmat_coeff.c"],
+      "sources": ["gf16/opencl-include/cl.c"],
       "include_dirs": ["gf16/opencl-include"],
       "cflags": ["-Wno-unused-function", "-std=c99"],
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
@@ -542,11 +542,12 @@
       "type": "static_library",
       "defines": ["NDEBUG"],
       "sources": [
-        "gf16/gf16_lookup.c",
-        "gf16/gf_add_generic.c",
-        "gf16/gf16_cksum_generic.c"
+        "gf16/gf16_lookup.cpp",
+        "gf16/gf_add_generic.cpp",
+        "gf16/gf16_cksum_generic.cpp",
+        "gf16/gfmat_coeff.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c99"],
+      "cflags": ["-Wno-unused-function"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
@@ -562,12 +563,12 @@
       "type": "static_library",
       "defines": ["NDEBUG"],
       "sources": [
-        "gf16/gf16_xor_sse2.c",
-        "gf16/gf16_lookup_sse2.c",
-        "gf16/gf_add_sse2.c",
-        "gf16/gf16_cksum_sse2.c"
+        "gf16/gf16_xor_sse2.cpp",
+        "gf16/gf16_lookup_sse2.cpp",
+        "gf16/gf_add_sse2.cpp",
+        "gf16/gf16_cksum_sse2.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=gnu99"],
+      "cflags": ["-Wno-unused-function"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -593,9 +594,9 @@
       "type": "static_library",
       "defines": ["NDEBUG"],
       "sources": [
-        "gf16/gf16_shuffle_ssse3.c"
+        "gf16/gf16_shuffle_ssse3.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=gnu99"],
+      "cflags": ["-Wno-unused-function"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -618,9 +619,9 @@
       "type": "static_library",
       "defines": ["NDEBUG"],
       "sources": [
-        "gf16/gf16_shuffle_avx.c"
+        "gf16/gf16_shuffle_avx.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=gnu99"],
+      "cflags": ["-Wno-unused-function"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -644,12 +645,12 @@
       "type": "static_library",
       "defines": ["NDEBUG"],
       "sources": [
-        "gf16/gf16_xor_avx2.c",
-        "gf16/gf16_shuffle_avx2.c",
-        "gf16/gf_add_avx2.c",
-        "gf16/gf16_cksum_avx2.c"
+        "gf16/gf16_xor_avx2.cpp",
+        "gf16/gf16_shuffle_avx2.cpp",
+        "gf16/gf_add_avx2.cpp",
+        "gf16/gf16_cksum_avx2.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=gnu99"],
+      "cflags": ["-Wno-unused-function"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -683,12 +684,12 @@
       "type": "static_library",
       "defines": ["NDEBUG"],
       "sources": [
-        "gf16/gf16_xor_avx512.c",
-        "gf16/gf16_shuffle_avx512.c",
-        "gf16/gf_add_avx512.c",
-        "gf16/gf16_cksum_avx512.c"
+        "gf16/gf16_xor_avx512.cpp",
+        "gf16/gf16_shuffle_avx512.cpp",
+        "gf16/gf_add_avx512.cpp",
+        "gf16/gf16_cksum_avx512.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=gnu99"],
+      "cflags": ["-Wno-unused-function"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -724,9 +725,9 @@
       "type": "static_library",
       "defines": ["NDEBUG"],
       "sources": [
-        "gf16/gf16_shuffle_vbmi.c"
+        "gf16/gf16_shuffle_vbmi.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=gnu99"],
+      "cflags": ["-Wno-unused-function"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -759,9 +760,9 @@
       "type": "static_library",
       "defines": ["NDEBUG"],
       "sources": [
-        "gf16/gf16_affine_gfni.c"
+        "gf16/gf16_affine_gfni.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=gnu99"],
+      "cflags": ["-Wno-unused-function"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -789,10 +790,10 @@
       "type": "static_library",
       "defines": ["NDEBUG"],
       "sources": [
-        "gf16/gf16_affine_avx2.c",
+        "gf16/gf16_affine_avx2.cpp",
         "src/platform_warnings.c"
       ],
-      "cflags": ["-Wno-unused-function", "-std=gnu99"],
+      "cflags": ["-Wno-unused-function"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -834,9 +835,9 @@
       "type": "static_library",
       "defines": ["NDEBUG"],
       "sources": [
-        "gf16/gf16_affine_avx512.c"
+        "gf16/gf16_affine_avx512.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=gnu99"],
+      "cflags": ["-Wno-unused-function"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -869,9 +870,9 @@
       "type": "static_library",
       "defines": ["NDEBUG"],
       "sources": [
-        "gf16/gf16_affine_bmm.c"
+        "gf16/gf16_affine_bmm.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=gnu99"],
+      "cflags": ["-Wno-unused-function"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -904,12 +905,12 @@
       "type": "static_library",
       "defines": ["NDEBUG"],
       "sources": [
-        "gf16/gf16_shuffle_neon.c",
-        "gf16/gf16_clmul_neon.c",
-        "gf16/gf_add_neon.c",
-        "gf16/gf16_cksum_neon.c"
+        "gf16/gf16_shuffle_neon.cpp",
+        "gf16/gf16_clmul_neon.cpp",
+        "gf16/gf_add_neon.cpp",
+        "gf16/gf16_cksum_neon.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c99"],
+      "cflags": ["-Wno-unused-function"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -936,9 +937,9 @@
       "type": "static_library",
       "defines": ["NDEBUG"],
       "sources": [
-        "gf16/gf16_clmul_sha3.c"
+        "gf16/gf16_clmul_sha3.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c99"],
+      "cflags": ["-Wno-unused-function"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -970,11 +971,11 @@
       "type": "static_library",
       "defines": ["NDEBUG"],
       "sources": [
-        "gf16/gf16_shuffle128_sve.c",
-        "gf16/gf_add_sve.c",
-        "gf16/gf16_cksum_sve.c"
+        "gf16/gf16_shuffle128_sve.cpp",
+        "gf16/gf_add_sve.cpp",
+        "gf16/gf16_cksum_sve.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c99"],
+      "cflags": ["-Wno-unused-function"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -1006,13 +1007,13 @@
       "type": "static_library",
       "defines": ["NDEBUG"],
       "sources": [
-        "gf16/gf16_shuffle128_sve2.c",
-        "gf16/gf16_shuffle2x128_sve2.c",
-        "gf16/gf16_shuffle512_sve2.c",
-        "gf16/gf16_clmul_sve2.c",
-        "gf16/gf_add_sve2.c"
+        "gf16/gf16_shuffle128_sve2.cpp",
+        "gf16/gf16_shuffle2x128_sve2.cpp",
+        "gf16/gf16_shuffle512_sve2.cpp",
+        "gf16/gf16_clmul_sve2.cpp",
+        "gf16/gf_add_sve2.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c99"],
+      "cflags": ["-Wno-unused-function"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -1044,11 +1045,11 @@
       "type": "static_library",
       "defines": ["NDEBUG"],
       "sources": [
-        "gf16/gf16_shuffle128_rvv.c",
-        "gf16/gf_add_rvv.c",
-        "gf16/gf16_cksum_rvv.c"
+        "gf16/gf16_shuffle128_rvv.cpp",
+        "gf16/gf_add_rvv.cpp",
+        "gf16/gf16_cksum_rvv.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c99"],
+      "cflags": ["-Wno-unused-function"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
@@ -1097,9 +1098,9 @@
       "type": "static_library",
       "defines": ["NDEBUG"],
       "sources": [
-        "gf16/gf16_clmul_rvv.c"
+        "gf16/gf16_clmul_rvv.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c99"],
+      "cflags": ["-Wno-unused-function"],
       "xcode_settings": {
         "OTHER_CFLAGS": ["-Wno-unused-function"],
         "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]

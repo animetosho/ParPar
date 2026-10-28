@@ -696,7 +696,7 @@ static HEDLEY_ALWAYS_INLINE size_t _jit_ret(uint8_t* jit) {
 
 
 typedef struct {
-	void* w; // write pointer
+	uint8_t* w; // write pointer
 	void* x; // execute pointer
 	size_t len;
 } jit_wx_pair;
@@ -753,7 +753,7 @@ static HEDLEY_ALWAYS_INLINE jit_wx_pair* jit_alloc(size_t len) {
 			free(ret);
 			return NULL;
 		}
-		ret->w = mem;
+		ret->w = (uint8_t*)mem;
 		ret->x = mem;
 		return ret;
 	}

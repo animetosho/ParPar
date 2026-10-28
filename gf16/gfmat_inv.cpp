@@ -4,7 +4,7 @@
 #include <algorithm>
 
 #ifdef PARPAR_INVERT_SUPPORT
-extern "C" uint16_t* gf16_recip;
+extern uint16_t* gf16_recip;
 
 #include <cassert>
 #include "../src/platform.h" // for ALIGN_*

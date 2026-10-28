@@ -399,7 +399,7 @@ static HEDLEY_ALWAYS_INLINE void _FN(gf16_affine2x_muladd_x)(
 		
 		result = _MM(ternarylogic_epi32)(
 			result,
-			_MM(shuffle_epi32)(swapped, _MM_SHUFFLE(1,0,3,2)),
+			_MM(shuffle_epi32)(swapped, _MM_PERM_BADC),
 			_MMI(load)((_mword*)(_dst1 + ptr*dstScale)),
 			0x96
 		);

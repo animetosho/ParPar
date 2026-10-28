@@ -91,7 +91,7 @@ static inline _mword partial_load(const void* ptr, size_t bytes) {
 	_mword result;
 	// does the load straddle across alignment boundary? (could check page boundary, but we'll be safer and only use vector alignment boundary)
 	if((((uintptr_t)ptr+bytes) & ~(sizeof(_mword)-1)) != alignedPtr)
-		result = _MMI(loadu)(ptr); // if so, unaligned load is safe
+		result = _MMI(loadu)((const _mword*)ptr); // if so, unaligned load is safe
 	else {
 		// a shift could work, but painful on AVX2, so just give up and go through memory
 		ALIGN_TO(MWORD_SIZE, _mword tmp[2]);

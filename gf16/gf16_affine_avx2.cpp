@@ -286,7 +286,7 @@ static HEDLEY_ALWAYS_INLINE void gf16_affine2x_muladd_x_avx2(
 			}
 			
 			result1 = _mm256_xor_si256(result1, _mm256_load_si256((__m256i*)(_dst1 + ptr*dstScale)));
-			result1 = _mm256_xor_si256(result1, _mm256_shuffle_epi32(result2, _MM_SHUFFLE(1,0,3,2)));
+			result1 = _mm256_xor_si256(result1, _mm256_shuffle_epi32(result2, _MM_PERM_BADC));
 			_mm256_store_si256((__m256i*)(_dst1 + ptr*dstScale), result1);
 			
 			ptr += sizeof(__m256i);
@@ -330,7 +330,7 @@ static HEDLEY_ALWAYS_INLINE void gf16_affine2x_muladd_x_avx2(
 			}
 			
 			result1 = _mm256_xor_si256(result1, _mm256_load_si256((__m256i*)(_dst1 + ptr*dstScale)));
-			result1 = _mm256_xor_si256(result1, _mm256_shuffle_epi32(result2, _MM_SHUFFLE(1,0,3,2)));
+			result1 = _mm256_xor_si256(result1, _mm256_shuffle_epi32(result2, _MM_PERM_BADC));
 			_mm256_store_si256((__m256i*)(_dst1 + ptr*dstScale), result1);
 			
 			ptr += sizeof(__m256i);
@@ -355,7 +355,7 @@ void gf16_affine2x_mul_avx2(const void *HEDLEY_RESTRICT scratch, void* dst, cons
 		__m256i result1 = _mm256_gf2p8affine_epi64_epi8(data, matNorm, 0);
 		__m256i result2 = _mm256_gf2p8affine_epi64_epi8(data, matSwap, 0);
 		
-		result1 = _mm256_xor_si256(result1, _mm256_shuffle_epi32(result2, _MM_SHUFFLE(1,0,3,2)));
+		result1 = _mm256_xor_si256(result1, _mm256_shuffle_epi32(result2, _MM_PERM_BADC));
 		_mm256_store_si256((__m256i*)(_dst + ptr), result1);
 	}
 #else

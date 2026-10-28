@@ -112,7 +112,7 @@ void gf16_affine2x_mul_avx512(const void *HEDLEY_RESTRICT scratch, void* dst, co
 		__m512i result = _mm512_gf2p8affine_epi64_epi8(data, matNorm, 0);
 		__m512i swapped = _mm512_gf2p8affine_epi64_epi8(data, matSwap, 0);
 		
-		result = _mm512_xor_si512(result, _mm512_shuffle_epi32(swapped, _MM_SHUFFLE(1,0,3,2)));
+		result = _mm512_xor_si512(result, _mm512_shuffle_epi32(swapped, _MM_PERM_BADC));
 		_mm512_store_si512((__m512i*)(_dst + ptr), result);
 	}
 #else

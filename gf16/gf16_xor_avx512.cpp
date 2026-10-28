@@ -556,16 +556,16 @@ static inline void* xor_write_jit_avx512(const void *HEDLEY_RESTRICT _scratch, u
 
 // TODO: merge this into above
 // note: xor can be 3 values: 0=clear, 1=xor (merge), 2=xor (load)
-static void* xor_write_jit_avx512_multi(const struct gf16_xor_scratch *HEDLEY_RESTRICT scratch, uint8_t *HEDLEY_RESTRICT jitptr, int memreg, uint16_t val, int xor) {
+static uint8_t* xor_write_jit_avx512_multi(const struct gf16_xor_scratch *HEDLEY_RESTRICT scratch, uint8_t *HEDLEY_RESTRICT jitptr, int memreg, uint16_t val, int add) {
 	// explicitly special case multiply by 0
 	if(val == 0) {
-		if(xor == 1) return jitptr;
+		if(add == 1) return jitptr;
 		for(int bit=0; bit<8; bit++) {
-			if(xor == 0) {
+			if(add == 0) {
 				jitptr += _jit_vpxord_r(jitptr, bit, bit, bit);
 				jitptr += _jit_vpxord_r(jitptr, bit+8, bit+8, bit+8);
 			}
-			if(xor == 2) {
+			if(add == 2) {
 				jitptr += _jit_vmovdqa32_load(jitptr, bit, AX, bit<<7);
 				jitptr += _jit_vmovdqa32_load(jitptr, bit+8, AX, (bit<<7) + 64);
 			}
@@ -625,7 +625,7 @@ static void* xor_write_jit_avx512_multi(const struct gf16_xor_scratch *HEDLEY_RE
 		if(popcntABC[16+bit]) { // popcntC[bit] cannot == 1 (eliminated above)
 			jitptr += xor_avx512_main_part(jitptr, popcntABC[16+bit]-1, (popcntABC[16+bit] & 1), 16, memreg, idxC);
 			
-			if(xor == 2) {
+			if(add == 2) {
 				// last xor of pipes A/B are a merge
 				if(popcntABC[bit] == 0) {
 					jitptr += _jit_vpxord_m(jitptr, bit, 16, AX, destOffs);
@@ -640,7 +640,7 @@ static void* xor_write_jit_avx512_multi(const struct gf16_xor_scratch *HEDLEY_RE
 					jitptr += xor_avx512_main_part(jitptr, popcntABC[8+bit]-1, (popcntABC[8+bit] & 1), bit+8, memreg, idxB);
 					jitptr += _jit_vpternlogd_m(jitptr, bit+8, 16, AX, destOffs2, 0x96);
 				}
-			} else if(xor) {
+			} else if(add) {
 				// last xor of pipes A/B are a merge
 				if(popcntABC[bit] == 0) {
 					jitptr += _jit_vpxord_r(jitptr, bit, 16, bit);
@@ -690,7 +690,7 @@ static void* xor_write_jit_avx512_multi(const struct gf16_xor_scratch *HEDLEY_RE
 				}
 			}
 		} else {
-			if(xor == 2) {
+			if(add == 2) {
 				// if no common queue, popcntA/B assumed to be >= 1
 				if(popcntABC[bit] == 1) {
 					int inNum = _mm_extract_epi8(idxA, 0);
@@ -718,7 +718,7 @@ static void* xor_write_jit_avx512_multi(const struct gf16_xor_scratch *HEDLEY_RE
 					write32(jitptr-2, ((bit<<3) | AX | 0x40) | (0x96<<16) | ((destOffs2<<(8-6)) & 0xff00));
 					jitptr++;
 				}
-			} else if(xor) {
+			} else if(add) {
 				jitptr += xor_avx512_merge_part(jitptr, popcntABC[bit], popcntABC[bit] & 1, bit, memreg, idxA);
 				jitptr += xor_avx512_merge_part(jitptr, popcntABC[8+bit], popcntABC[8+bit] & 1, bit+8, memreg, idxB);
 			} else {
