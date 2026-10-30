@@ -13,10 +13,8 @@
         "conditions": [
           ['supports_native!=""', {
             "cflags": ["-march=native"],
-            "cxxflags": ["-march=native"],
             "xcode_settings": {
-              "OTHER_CFLAGS": ["-march=native"],
-              "OTHER_CXXFLAGS": ["-march=native"],
+              "OTHER_CPLUSPLUSFLAGS": ["-march=native"],
             }
           }]
         ]
@@ -37,21 +35,18 @@
           ['enable_sanitizer!=1', {
             "configurations": {"Release": {
               "cflags": ["-fomit-frame-pointer"],
-              "cxxflags": ["-fomit-frame-pointer"],
               "xcode_settings": {
-                "OTHER_CFLAGS": ["-fomit-frame-pointer"],
-                "OTHER_CXXFLAGS": ["-fomit-frame-pointer"]
+                "OTHER_CPLUSPLUSFLAGS": ["-fomit-frame-pointer"]
               }
             }},
-            "cxxflags": [">(cpp_std)"]
+            "cflags_cc": [">(cpp_std)"]
           }, {
             "cflags": ["-fno-omit-frame-pointer", "-fsanitize=address", "-fsanitize=undefined"],
-            "cxxflags": ["-fno-omit-frame-pointer", "-fsanitize=address", "-fsanitize=undefined", "-std=c++17"],
+            "cflags_cc": ["-std=c++17"],
             "ldflags": ["-fsanitize=address", "-fsanitize=undefined"],
             "defines": ["HAS_UBSAN"],
             "xcode_settings": {
-              "OTHER_CFLAGS": ["-fno-omit-frame-pointer", "-fsanitize=address", "-fsanitize=undefined"],
-              "OTHER_CXXFLAGS": ["-fno-omit-frame-pointer", "-fsanitize=address", "-fsanitize=undefined"],
+              "OTHER_CPLUSPLUSFLAGS": ["-fno-omit-frame-pointer", "-fsanitize=address", "-fsanitize=undefined"],
               "OTHER_LDFLAGS": ["-fsanitize=address", "-fsanitize=undefined"]
             }
           }]
@@ -77,16 +72,12 @@
         "gf16/opencl-include/cl.cpp"
       ],
       "include_dirs": ["gf16", "gf16/opencl-include"],
-      "cflags!": ["-fno-exceptions"],
-      "cxxflags!": ["-fno-exceptions"],
       "cflags_cc!": ["-fno-exceptions"],
       "defines": ["USE_LIBUV", "PARPAR_LIBDL_SUPPORT"],
-      "cflags": ["-fexceptions"],
+      "cflags_cc": ["-fexceptions"],
       "xcode_settings": {
-        "OTHER_CFLAGS!": ["-fno-exceptions"],
-        "OTHER_CXXFLAGS!": ["-fno-exceptions"],
-        "OTHER_CFLAGS": ["-fexceptions"],
-        "OTHER_CXXFLAGS": ["-fexceptions"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-exceptions"],
+        "OTHER_CPLUSPLUSFLAGS": ["-fexceptions"],
         "GCC_ENABLE_CPP_EXCEPTIONS": "YES"
       },
       "msvs_settings": {"VCCLCompilerTool": {"ExceptionHandling": "1"}},
@@ -104,12 +95,10 @@
               "libraries": ["-static-libsan"]
             }]
           ],
-          "cflags_cc": ["-fexceptions", "-std=c++17"],
-          "cxxflags": ["-fexceptions", "-std=c++17"]
+          "cflags_cc": ["-fexceptions", "-std=c++17"]
         }, {
           "conditions": [['OS!="win"', {
-            "cflags_cc": ["-fexceptions", ">(cpp_std)"],
-            "cxxflags": ["-fexceptions", ">(cpp_std)"]
+            "cflags_cc": ["-fexceptions", ">(cpp_std)"]
           }]]
         }]
       ]
@@ -129,12 +118,10 @@
         "hasher/crc_zeropad.cpp",
         "hasher/md5-final.cpp"
       ],
-      "cxxflags": ["-std=c++11"],
+      "cflags_cc": ["-std=c++11"],
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-      "cxxflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "xcode_settings": {
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-        "OTHER_CXXFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}}
     },
@@ -144,19 +131,15 @@
       "defines": ["NDEBUG"],
       "sources": ["hasher/hasher_sse.cpp"],
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-      "cxxflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "xcode_settings": {
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-        "OTHER_CXXFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch in "ia32 x64"', {
           "cflags": ["-msse2"],
-          "cxxflags": ["-msse2"],
           "xcode_settings": {
-            "OTHER_CFLAGS": ["-msse2"],
-            "OTHER_CXXFLAGS": ["-msse2"],
+            "OTHER_CPLUSPLUSFLAGS": ["-msse2"],
           }
         }]
       ]
@@ -167,19 +150,15 @@
       "defines": ["NDEBUG"],
       "sources": ["hasher/hasher_clmul.cpp"],
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-      "cxxflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "xcode_settings": {
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-        "OTHER_CXXFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch in "ia32 x64"', {
           "cflags": ["-mpclmul", "-msse4.1"],
-          "cxxflags": ["-mpclmul", "-msse4.1"],
           "xcode_settings": {
-            "OTHER_CFLAGS": ["-mpclmul", "-msse4.1"],
-            "OTHER_CXXFLAGS": ["-mpclmul", "-msse4.1"],
+            "OTHER_CPLUSPLUSFLAGS": ["-mpclmul", "-msse4.1"],
           }
         }]
       ]
@@ -190,20 +169,16 @@
       "defines": ["NDEBUG"],
       "sources": ["hasher/hasher_xop.cpp"],
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-      "cxxflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "xcode_settings": {
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-        "OTHER_CXXFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch in "ia32 x64"', {
           "msvs_settings": {"VCCLCompilerTool": {"EnableEnhancedInstructionSet": "3"}},
           "cflags": ["-mxop", "-mavx"],
-          "cxxflags": ["-mxop", "-mavx"],
           "xcode_settings": {
-            "OTHER_CFLAGS": ["-mxop", "-mavx"],
-            "OTHER_CXXFLAGS": ["-mxop", "-mavx"],
+            "OTHER_CPLUSPLUSFLAGS": ["-mxop", "-mavx"],
           }
         }]
       ]
@@ -214,20 +189,16 @@
       "defines": ["NDEBUG"],
       "sources": ["hasher/hasher_bmi1.cpp"],
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-      "cxxflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "xcode_settings": {
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-        "OTHER_CXXFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch in "ia32 x64"', {
           "msvs_settings": {"VCCLCompilerTool": {"EnableEnhancedInstructionSet": "3"}},
           "cflags": ["-mpclmul", "-mavx", "-mbmi"],
-          "cxxflags": ["-mpclmul", "-mavx", "-mbmi"],
           "xcode_settings": {
-            "OTHER_CFLAGS": ["-mpclmul", "-mavx", "-mbmi"],
-            "OTHER_CXXFLAGS": ["-mpclmul", "-mavx", "-mbmi"],
+            "OTHER_CPLUSPLUSFLAGS": ["-mpclmul", "-mavx", "-mbmi"],
           }
         }]
       ]
@@ -238,10 +209,8 @@
       "defines": ["NDEBUG"],
       "sources": ["hasher/hasher_avx2.cpp"],
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-      "cxxflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "xcode_settings": {
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-        "OTHER_CXXFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
@@ -250,10 +219,8 @@
           "conditions": [
             ['supports_avx2!=""', {
               "cflags": ["-mavx2"],
-              "cxxflags": ["-mavx2"],
               "xcode_settings": {
-                "OTHER_CFLAGS": ["-mavx2"],
-                "OTHER_CXXFLAGS": ["-mavx2"],
+                "OTHER_CPLUSPLUSFLAGS": ["-mavx2"],
               }
             }]
           ]
@@ -269,10 +236,8 @@
       "defines": ["NDEBUG"],
       "sources": ["hasher/hasher_avx512.cpp"],
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-      "cxxflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "xcode_settings": {
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-        "OTHER_CXXFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
@@ -281,10 +246,8 @@
           "conditions": [
             ['supports_avx512f!=""', {
               "cflags": ["-mavx512f"],
-              "cxxflags": ["-mavx512f"],
               "xcode_settings": {
-                "OTHER_CFLAGS": ["-mavx512f"],
-                "OTHER_CXXFLAGS": ["-mavx512f"],
+                "OTHER_CPLUSPLUSFLAGS": ["-mavx512f"],
               }
             }]
           ]
@@ -302,10 +265,8 @@
       "defines": ["NDEBUG"],
       "sources": ["hasher/hasher_avx512vl.cpp"],
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-      "cxxflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "xcode_settings": {
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-        "OTHER_CXXFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
@@ -316,10 +277,8 @@
           "conditions": [
             ['supports_avx512vl!=""', {
               "cflags": ["-mavx512vl", "-mavx512bw", "-mbmi2", "-mpclmul"],
-              "cxxflags": ["-mavx512vl", "-mavx512bw", "-mbmi2", "-mpclmul"],
               "xcode_settings": {
-                "OTHER_CFLAGS": ["-mavx512vl", "-mavx512bw", "-mbmi2", "-mpclmul"],
-                "OTHER_CXXFLAGS": ["-mavx512vl", "-mavx512bw", "-mbmi2", "-mpclmul"],
+                "OTHER_CPLUSPLUSFLAGS": ["-mavx512vl", "-mavx512bw", "-mbmi2", "-mpclmul"],
               }
             }]
           ]
@@ -335,31 +294,23 @@
       "defines": ["NDEBUG"],
       "sources": ["hasher/hasher_armcrc.cpp"],
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-      "cxxflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "xcode_settings": {
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-        "OTHER_CXXFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch in "arm arm64"', {
           "cflags!": ["-march=native"],
-          "cxxflags!": ["-march=native"],
           "cflags": ["-march=armv8-a+crc"],
-          "cxxflags": ["-march=armv8-a+crc"],
           "xcode_settings": {
-            "OTHER_CFLAGS!": ["-march=native"],
-            "OTHER_CXXFLAGS!": ["-march=native"],
-            "OTHER_CFLAGS": ["-march=armv8-a+crc"],
-            "OTHER_CXXFLAGS": ["-march=armv8-a+crc"]
+            "OTHER_CPLUSPLUSFLAGS!": ["-march=native"],
+            "OTHER_CPLUSPLUSFLAGS": ["-march=armv8-a+crc"]
           }
         }],
         ['OS!="win" and target_arch=="arm"', {
           "cflags": ["-mfpu=fp-armv8","-fno-lto"],
-          "cxxflags": ["-mfpu=fp-armv8","-fno-lto"],
           "xcode_settings": {
-            "OTHER_CFLAGS": ["-mfpu=fp-armv8","-fno-lto"],
-            "OTHER_CXXFLAGS": ["-mfpu=fp-armv8","-fno-lto"]
+            "OTHER_CPLUSPLUSFLAGS": ["-mfpu=fp-armv8","-fno-lto"]
           }
         }]
       ]
@@ -370,27 +321,21 @@
       "defines": ["NDEBUG"],
       "sources": ["hasher/hasher_neon.cpp"],
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-      "cxxflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "xcode_settings": {
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-        "OTHER_CXXFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['OS!="win" and target_arch=="arm"', {
           "cflags": ["-mfpu=neon","-fno-lto"],
-          "cxxflags": ["-mfpu=neon","-fno-lto"],
           "xcode_settings": {
-            "OTHER_CFLAGS": ["-mfpu=neon","-fno-lto"],
-            "OTHER_CXXFLAGS": ["-mfpu=neon","-fno-lto"]
+            "OTHER_CPLUSPLUSFLAGS": ["-mfpu=neon","-fno-lto"]
           }
         }],
         ['OS!="win" and target_arch=="arm" and enable_native_tuning==0', {
           "cflags": ["-march=armv7-a"],
-          "cxxflags": ["-march=armv7-a"],
           "xcode_settings": {
-            "OTHER_CFLAGS": ["-march=armv7-a"],
-            "OTHER_CXXFLAGS": ["-march=armv7-a"]
+            "OTHER_CPLUSPLUSFLAGS": ["-march=armv7-a"]
           }
         }]
       ]
@@ -401,31 +346,23 @@
       "defines": ["NDEBUG"],
       "sources": ["hasher/hasher_neoncrc.cpp"],
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-      "cxxflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "xcode_settings": {
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-        "OTHER_CXXFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch in "arm arm64"', {
           "cflags!": ["-march=native"],
-          "cxxflags!": ["-march=native"],
           "cflags": ["-march=armv8-a+crc"],
-          "cxxflags": ["-march=armv8-a+crc"],
           "xcode_settings": {
-            "OTHER_CFLAGS!": ["-march=native"],
-            "OTHER_CXXFLAGS!": ["-march=native"],
-            "OTHER_CFLAGS": ["-march=armv8-a+crc"],
-            "OTHER_CXXFLAGS": ["-march=armv8-a+crc"]
+            "OTHER_CPLUSPLUSFLAGS!": ["-march=native"],
+            "OTHER_CPLUSPLUSFLAGS": ["-march=armv8-a+crc"]
           }
         }],
         ['OS!="win" and target_arch=="arm"', {
           "cflags": ["-mfpu=neon","-fno-lto"],
-          "cxxflags": ["-mfpu=neon","-fno-lto"],
           "xcode_settings": {
-            "OTHER_CFLAGS": ["-mfpu=neon","-fno-lto"],
-            "OTHER_CXXFLAGS": ["-mfpu=neon","-fno-lto"]
+            "OTHER_CPLUSPLUSFLAGS": ["-mfpu=neon","-fno-lto"]
           }
         }]
       ]
@@ -436,10 +373,8 @@
       "defines": ["NDEBUG"],
       "sources": ["hasher/hasher_sve2.cpp"],
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-      "cxxflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "xcode_settings": {
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-        "OTHER_CXXFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
@@ -448,14 +383,10 @@
           "conditions": [
             ['supports_sve2!=""', {
               "cflags!": ["-march=native"],
-              "cxxflags!": ["-march=native"],
               "cflags": ["-march=armv8-a+sve2"],
-              "cxxflags": ["-march=armv8-a+sve2"],
               "xcode_settings": {
-                "OTHER_CFLAGS!": ["-march=native"],
-                "OTHER_CXXFLAGS!": ["-march=native"],
-                "OTHER_CFLAGS": ["-march=armv8-a+sve2"],
-                "OTHER_CXXFLAGS": ["-march=armv8-a+sve2"],
+                "OTHER_CPLUSPLUSFLAGS!": ["-march=native"],
+                "OTHER_CPLUSPLUSFLAGS": ["-march=armv8-a+sve2"],
               }
             }]
           ]
@@ -468,10 +399,8 @@
       "defines": ["NDEBUG"],
       "sources": ["hasher/hasher_rvzbc.cpp"],
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-      "cxxflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "xcode_settings": {
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-        "OTHER_CXXFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
@@ -480,14 +409,10 @@
           "conditions": [
             ['supports_zbkc!=""', {
               "cflags!": ["-march=native"],
-              "cxxflags!": ["-march=native"],
               "cflags": ["-march=rv64gc_zbkc"],
-              "cxxflags": ["-march=rv64gc_zbkc"],
               "xcode_settings": {
-                "OTHER_CFLAGS!": ["-march=native"],
-                "OTHER_CXXFLAGS!": ["-march=native"],
-                "OTHER_CFLAGS": ["-march=rv64gc_zbkc"],
-                "OTHER_CXXFLAGS": ["-march=rv64gc_zbkc"],
+                "OTHER_CPLUSPLUSFLAGS!": ["-march=native"],
+                "OTHER_CPLUSPLUSFLAGS": ["-march=rv64gc_zbkc"],
               }
             }]
           ]
@@ -497,14 +422,10 @@
           "conditions": [
             ['supports_zbkc!=""', {
               "cflags!": ["-march=native"],
-              "cxxflags!": ["-march=native"],
               "cflags": ["-march=rv32gc_zbkc"],
-              "cxxflags": ["-march=rv32gc_zbkc"],
               "xcode_settings": {
-                "OTHER_CFLAGS!": ["-march=native"],
-                "OTHER_CXXFLAGS!": ["-march=native"],
-                "OTHER_CFLAGS": ["-march=rv32gc_zbkc"],
-                "OTHER_CXXFLAGS": ["-march=rv32gc_zbkc"],
+                "OTHER_CPLUSPLUSFLAGS!": ["-march=native"],
+                "OTHER_CPLUSPLUSFLAGS": ["-march=rv32gc_zbkc"],
               }
             }]
           ]
@@ -519,12 +440,10 @@
         "gf16/gf16mul.cpp"
       ],
       "xcode_settings": {
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-        "OTHER_CXXFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
         "OTHER_LDFLAGS": []
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-      "cxxflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}}
     },
     {
@@ -537,15 +456,13 @@
         "gf16/gf16_cksum_generic.cpp",
         "gf16/gfmat_coeff.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c++03"],
+      "cflags_cc": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-        "OTHER_CXXFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
+        "OTHER_CPLUSPLUSFLAGS": ["-Wno-unused-function", "-std=c++03"],
         "OTHER_LDFLAGS": []
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
-      "cxxflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}}
     },
     {
@@ -558,20 +475,18 @@
         "gf16/gf_add_sse2.cpp",
         "gf16/gf16_cksum_sse2.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c++03"],
+      "cflags_cc": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS": ["-Wno-unused-function"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch in "ia32 x64"', {
           "cflags": ["-msse2"],
-          "cxxflags": ["-msse2"],
           "xcode_settings": {
-            "OTHER_CFLAGS": ["-msse2"],
-            "OTHER_CXXFLAGS": ["-msse2"],
+            "OTHER_CPLUSPLUSFLAGS": ["-msse2"],
           }
         }],
         ['OS=="win" and target_arch=="x64"', {
@@ -586,20 +501,18 @@
       "sources": [
         "gf16/gf16_shuffle_ssse3.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c++03"],
+      "cflags_cc": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS": ["-Wno-unused-function"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
       "conditions": [
         ['target_arch in "ia32 x64"', {
           "cflags": ["-mssse3"],
-          "cxxflags": ["-mssse3"],
           "xcode_settings": {
-            "OTHER_CFLAGS": ["-mssse3"],
-            "OTHER_CXXFLAGS": ["-mssse3"],
+            "OTHER_CPLUSPLUSFLAGS": ["-mssse3"],
           }
         }]
       ]
@@ -611,10 +524,10 @@
       "sources": [
         "gf16/gf16_shuffle_avx.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c++03"],
+      "cflags_cc": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS": ["-Wno-unused-function"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
@@ -622,10 +535,8 @@
         ['target_arch in "ia32 x64"', {
           "msvs_settings": {"VCCLCompilerTool": {"EnableEnhancedInstructionSet": "3"}},
           "cflags": ["-mavx"],
-          "cxxflags": ["-mavx"],
           "xcode_settings": {
-            "OTHER_CFLAGS": ["-mavx"],
-            "OTHER_CXXFLAGS": ["-mavx"],
+            "OTHER_CPLUSPLUSFLAGS": ["-mavx"],
           }
         }]
       ]
@@ -640,10 +551,10 @@
         "gf16/gf_add_avx2.cpp",
         "gf16/gf16_cksum_avx2.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c++03"],
+      "cflags_cc": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS": ["-Wno-unused-function"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
@@ -653,10 +564,8 @@
           "conditions": [
             ['supports_avx2!=""', {
               "cflags": ["-mavx2"],
-              "cxxflags": ["-mavx2"],
               "xcode_settings": {
-                "OTHER_CFLAGS": ["-mavx2"],
-                "OTHER_CXXFLAGS": ["-mavx2"],
+                "OTHER_CPLUSPLUSFLAGS": ["-mavx2"],
               }
             }]
           ]
@@ -679,10 +588,10 @@
         "gf16/gf_add_avx512.cpp",
         "gf16/gf16_cksum_avx512.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c++03"],
+      "cflags_cc": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS": ["-Wno-unused-function"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
@@ -692,10 +601,8 @@
           "conditions": [
             ['supports_avx512!=""', {
               "cflags": ["-mavx512vl", "-mavx512bw"],
-              "cxxflags": ["-mavx512vl", "-mavx512bw"],
               "xcode_settings": {
-                "OTHER_CFLAGS": ["-mavx512vl", "-mavx512bw"],
-                "OTHER_CXXFLAGS": ["-mavx512vl", "-mavx512bw"],
+                "OTHER_CPLUSPLUSFLAGS": ["-mavx512vl", "-mavx512bw"],
               }
             }]
           ]
@@ -717,10 +624,10 @@
       "sources": [
         "gf16/gf16_shuffle_vbmi.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c++03"],
+      "cflags_cc": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS": ["-Wno-unused-function"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
@@ -730,10 +637,8 @@
           "conditions": [
             ['supports_vbmi!=""', {
               "cflags": ["-mavx512vl", "-mavx512vbmi"],
-              "cxxflags": ["-mavx512vl", "-mavx512vbmi"],
               "xcode_settings": {
-                "OTHER_CFLAGS": ["-mavx512vl", "-mavx512vbmi"],
-                "OTHER_CXXFLAGS": ["-mavx512vl", "-mavx512vbmi"],
+                "OTHER_CPLUSPLUSFLAGS": ["-mavx512vl", "-mavx512vbmi"],
               }
             }]
           ]
@@ -752,10 +657,10 @@
       "sources": [
         "gf16/gf16_affine_gfni.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c++03"],
+      "cflags_cc": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS": ["-Wno-unused-function"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
@@ -765,10 +670,8 @@
           "conditions": [
             ['supports_gfni!=""', {
               "cflags": ["-mgfni", "-mssse3"],
-              "cxxflags": ["-mgfni", "-mssse3"],
               "xcode_settings": {
-                "OTHER_CFLAGS": ["-mgfni", "-mssse3"],
-                "OTHER_CXXFLAGS": ["-mgfni", "-mssse3"],
+                "OTHER_CPLUSPLUSFLAGS": ["-mgfni", "-mssse3"],
               }
             }]
           ]
@@ -783,10 +686,10 @@
         "gf16/gf16_affine_avx2.cpp",
         "src/platform_warnings.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c++03"],
+      "cflags_cc": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS": ["-Wno-unused-function"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
@@ -799,18 +702,14 @@
           "conditions": [
             ['supports_avx2!=""', {
               "cflags": ["-mavx2"],
-              "cxxflags": ["-mavx2"],
               "xcode_settings": {
-                "OTHER_CFLAGS": ["-mavx2"],
-                "OTHER_CXXFLAGS": ["-mavx2"],
+                "OTHER_CPLUSPLUSFLAGS": ["-mavx2"],
               }
             }],
             ['supports_gfni!=""', {
               "cflags": ["-mgfni"],
-              "cxxflags": ["-mgfni"],
               "xcode_settings": {
-                "OTHER_CFLAGS": ["-mgfni"],
-                "OTHER_CXXFLAGS": ["-mgfni"],
+                "OTHER_CPLUSPLUSFLAGS": ["-mgfni"],
               }
             }]
           ]
@@ -827,10 +726,10 @@
       "sources": [
         "gf16/gf16_affine_avx512.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c++03"],
+      "cflags_cc": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS": ["-Wno-unused-function"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
@@ -840,10 +739,8 @@
           "conditions": [
             ['supports_gfni_avx512!=""', {
               "cflags": ["-mgfni", "-mavx512vl", "-mavx512bw"],
-              "cxxflags": ["-mgfni", "-mavx512vl", "-mavx512bw"],
               "xcode_settings": {
-                "OTHER_CFLAGS": ["-mgfni", "-mavx512vl", "-mavx512bw"],
-                "OTHER_CXXFLAGS": ["-mgfni", "-mavx512vl", "-mavx512bw"],
+                "OTHER_CPLUSPLUSFLAGS": ["-mgfni", "-mavx512vl", "-mavx512bw"],
               }
             }]
           ]
@@ -862,10 +759,10 @@
       "sources": [
         "gf16/gf16_affine_bmm.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c++03"],
+      "cflags_cc": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS": ["-Wno-unused-function"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
@@ -875,10 +772,8 @@
           "conditions": [
             ['supports_bmm!=""', {
               "cflags": ["-mavx512vl", "-mavx512bmm"],
-              "cxxflags": ["-mavx512vl", "-mavx512bmm"],
               "xcode_settings": {
-                "OTHER_CFLAGS": ["-mavx512vl", "-mavx512bmm"],
-                "OTHER_CXXFLAGS": ["-mavx512vl", "-mavx512bmm"],
+                "OTHER_CPLUSPLUSFLAGS": ["-mavx512vl", "-mavx512bmm"],
               }
             }]
           ]
@@ -900,10 +795,10 @@
         "gf16/gf_add_neon.cpp",
         "gf16/gf16_cksum_neon.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c++03"],
+      "cflags_cc": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS": ["-Wno-unused-function"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
@@ -911,13 +806,13 @@
         ['OS!="win" and target_arch=="arm"', {
           "cflags": ["-mfpu=neon","-fno-lto"],
           "xcode_settings": {
-            "OTHER_CFLAGS": ["-mfpu=neon","-fno-lto"]
+            "OTHER_CPLUSPLUSFLAGS": ["-mfpu=neon","-fno-lto"]
           }
         }],
         ['OS!="win" and target_arch=="arm" and enable_native_tuning==0', {
           "cflags": ["-march=armv7-a"],
           "xcode_settings": {
-            "OTHER_CFLAGS": ["-march=armv7-a"]
+            "OTHER_CPLUSPLUSFLAGS": ["-march=armv7-a"]
           }
         }]
       ]
@@ -929,10 +824,10 @@
       "sources": [
         "gf16/gf16_clmul_sha3.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c++03"],
+      "cflags_cc": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS": ["-Wno-unused-function"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
@@ -942,14 +837,10 @@
           "conditions": [
             ['supports_sha3!=""', {
               "cflags!": ["-march=native"],
-              "cxxflags!": ["-march=native"],
               "cflags": ["-march=armv8.2-a+sha3"],
-              "cxxflags": ["-march=armv8.2-a+sha3"],
               "xcode_settings": {
-                "OTHER_CFLAGS!": ["-march=native"],
-                "OTHER_CXXFLAGS!": ["-march=native"],
-                "OTHER_CFLAGS": ["-march=armv8.2-a+sha3"],
-                "OTHER_CXXFLAGS": ["-march=armv8.2-a+sha3"],
+                "OTHER_CPLUSPLUSFLAGS!": ["-march=native"],
+                "OTHER_CPLUSPLUSFLAGS": ["-march=armv8.2-a+sha3"],
               }
             }]
           ]
@@ -965,10 +856,10 @@
         "gf16/gf_add_sve.cpp",
         "gf16/gf16_cksum_sve.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c++03"],
+      "cflags_cc": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS": ["-Wno-unused-function"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
@@ -978,14 +869,10 @@
           "conditions": [
             ['supports_sve!=""', {
               "cflags!": ["-march=native"],
-              "cxxflags!": ["-march=native"],
               "cflags": ["-march=armv8-a+sve"],
-              "cxxflags": ["-march=armv8-a+sve"],
               "xcode_settings": {
-                "OTHER_CFLAGS!": ["-march=native"],
-                "OTHER_CXXFLAGS!": ["-march=native"],
-                "OTHER_CFLAGS": ["-march=armv8-a+sve"],
-                "OTHER_CXXFLAGS": ["-march=armv8-a+sve"],
+                "OTHER_CPLUSPLUSFLAGS!": ["-march=native"],
+                "OTHER_CPLUSPLUSFLAGS": ["-march=armv8-a+sve"],
               }
             }]
           ]
@@ -1003,10 +890,10 @@
         "gf16/gf16_clmul_sve2.cpp",
         "gf16/gf_add_sve2.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c++03"],
+      "cflags_cc": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS": ["-Wno-unused-function"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
@@ -1016,14 +903,10 @@
           "conditions": [
             ['supports_sve2!=""', {
               "cflags!": ["-march=native"],
-              "cxxflags!": ["-march=native"],
               "cflags": ["-march=armv8-a+sve2"],
-              "cxxflags": ["-march=armv8-a+sve2"],
               "xcode_settings": {
-                "OTHER_CFLAGS!": ["-march=native"],
-                "OTHER_CXXFLAGS!": ["-march=native"],
-                "OTHER_CFLAGS": ["-march=armv8-a+sve2"],
-                "OTHER_CXXFLAGS": ["-march=armv8-a+sve2"],
+                "OTHER_CPLUSPLUSFLAGS!": ["-march=native"],
+                "OTHER_CPLUSPLUSFLAGS": ["-march=armv8-a+sve2"],
               }
             }]
           ]
@@ -1039,10 +922,10 @@
         "gf16/gf_add_rvv.cpp",
         "gf16/gf16_cksum_rvv.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c++03"],
+      "cflags_cc": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS": ["-Wno-unused-function"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
@@ -1052,14 +935,10 @@
           "conditions": [
             ['supports_rvv!=""', {
               "cflags!": ["-march=native"],
-              "cxxflags!": ["-march=native"],
               "cflags": ["-march=rv64gcv"],
-              "cxxflags": ["-march=rv64gcv"],
               "xcode_settings": {
-                "OTHER_CFLAGS!": ["-march=native"],
-                "OTHER_CXXFLAGS!": ["-march=native"],
-                "OTHER_CFLAGS": ["-march=rv64gcv"],
-                "OTHER_CXXFLAGS": ["-march=rv64gcv"],
+                "OTHER_CPLUSPLUSFLAGS!": ["-march=native"],
+                "OTHER_CPLUSPLUSFLAGS": ["-march=rv64gcv"],
               }
             }]
           ]
@@ -1069,14 +948,10 @@
           "conditions": [
             ['supports_rvv!=""', {
               "cflags!": ["-march=native"],
-              "cxxflags!": ["-march=native"],
               "cflags": ["-march=rv32gcv"],
-              "cxxflags": ["-march=rv32gcv"],
               "xcode_settings": {
-                "OTHER_CFLAGS!": ["-march=native"],
-                "OTHER_CXXFLAGS!": ["-march=native"],
-                "OTHER_CFLAGS": ["-march=rv32gcv"],
-                "OTHER_CXXFLAGS": ["-march=rv32gcv"],
+                "OTHER_CPLUSPLUSFLAGS!": ["-march=native"],
+                "OTHER_CPLUSPLUSFLAGS": ["-march=rv32gcv"],
               }
             }]
           ]
@@ -1090,10 +965,10 @@
       "sources": [
         "gf16/gf16_clmul_rvv.cpp"
       ],
-      "cflags": ["-Wno-unused-function", "-std=c++03"],
+      "cflags_cc": ["-Wno-unused-function", "-std=c++03"],
       "xcode_settings": {
-        "OTHER_CFLAGS": ["-Wno-unused-function"],
-        "OTHER_CFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
+        "OTHER_CPLUSPLUSFLAGS": ["-Wno-unused-function"],
+        "OTHER_CPLUSPLUSFLAGS!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"]
       },
       "cflags!": ["-fno-omit-frame-pointer", "-fno-tree-vrp", "-fno-strict-aliasing"],
       "msvs_settings": {"VCCLCompilerTool": {"BufferSecurityCheck": "false"}},
@@ -1103,14 +978,10 @@
           "conditions": [
             ['supports_rvv_zvbc!=""', {
               "cflags!": ["-march=native"],
-              "cxxflags!": ["-march=native"],
               "cflags": ["-march=rv64gcv_zvbc1"],
-              "cxxflags": ["-march=rv64gcv_zvbc1"],
               "xcode_settings": {
-                "OTHER_CFLAGS!": ["-march=native"],
-                "OTHER_CXXFLAGS!": ["-march=native"],
-                "OTHER_CFLAGS": ["-march=rv64gcv_zvbc1"],
-                "OTHER_CXXFLAGS": ["-march=rv64gcv_zvbc1"],
+                "OTHER_CPLUSPLUSFLAGS!": ["-march=native"],
+                "OTHER_CPLUSPLUSFLAGS": ["-march=rv64gcv_zvbc1"],
               }
             }]
           ]
@@ -1120,14 +991,10 @@
           "conditions": [
             ['supports_rvv_zvbc!=""', {
               "cflags!": ["-march=native"],
-              "cxxflags!": ["-march=native"],
               "cflags": ["-march=rv32gcv_zvbc1"],
-              "cxxflags": ["-march=rv32gcv_zvbc1"],
               "xcode_settings": {
-                "OTHER_CFLAGS!": ["-march=native"],
-                "OTHER_CXXFLAGS!": ["-march=native"],
-                "OTHER_CFLAGS": ["-march=rv32gcv_zvbc1"],
-                "OTHER_CXXFLAGS": ["-march=rv32gcv_zvbc1"],
+                "OTHER_CPLUSPLUSFLAGS!": ["-march=native"],
+                "OTHER_CPLUSPLUSFLAGS": ["-march=rv32gcv_zvbc1"],
               }
             }]
           ]
