@@ -39,11 +39,11 @@ static HEDLEY_ALWAYS_INLINE __m512i MM512_SET_BYTES(char e63, char e62, char e61
 
 static HEDLEY_ALWAYS_INLINE __m512i avx3_popcnt_epi8(__m512i src) {
 	__m512i lmask = _mm512_set1_epi8(0xf);
-	__m512i tbl = MM512_SET_BYTES(
-		4, 3, 3, 2, 3, 2, 2, 1, 3, 2, 2, 1, 2, 1, 1, 0,
-		4, 3, 3, 2, 3, 2, 2, 1, 3, 2, 2, 1, 2, 1, 1, 0,
-		4, 3, 3, 2, 3, 2, 2, 1, 3, 2, 2, 1, 2, 1, 1, 0,
-		4, 3, 3, 2, 3, 2, 2, 1, 3, 2, 2, 1, 2, 1, 1, 0
+	__m512i tbl = _mm512_set_epi32(
+		0x04030302, 0x03020201, 0x03020201, 0x02010100,
+		0x04030302, 0x03020201, 0x03020201, 0x02010100,
+		0x04030302, 0x03020201, 0x03020201, 0x02010100,
+		0x04030302, 0x03020201, 0x03020201, 0x02010100
 	);
 	return _mm512_add_epi8(
 		_mm512_shuffle_epi8(tbl, _mm512_and_si512(src, lmask)),
@@ -77,11 +77,11 @@ static HEDLEY_ALWAYS_INLINE __m512i xor_avx512_main_part_fromreg(int odd, int r,
 			 0,-1,-1,-1, 0,-1
 		));
 		#undef _SEQ
-		#define _SEQ 0x96,0xC0+destRegPart2,0x25,0x40,0x7D,0xB3^destRegPart1,0x62 /*VPTERNLOGD*/
+		#define _SEQ -0x6A,-0x40+destRegPart2,0x25,0x40,0x7D,-0x4D^destRegPart1,0x62 /*VPTERNLOGD*/
 		inst = MM512_SET_BYTES(
 			0x00,0x00,
 			_SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ,
-			0xC0+destRegPart2, 0x6F,0x48,0x7D,0xB1^destRegPart1,0x62 /*VMOVDQA32*/
+			-0x40+destRegPart2, 0x6F,0x48,0x7D,-0x4F^destRegPart1,0x62 /*VMOVDQA32*/
 		);
 		#undef _SEQ
 	} else {
@@ -93,11 +93,11 @@ static HEDLEY_ALWAYS_INLINE __m512i xor_avx512_main_part_fromreg(int odd, int r,
 			 1,-1,-1, 0, 1,-1
 		));
 		#undef _SEQ
-		#define _SEQ 0x96,0xC0+destRegPart2,0x25,0x40,0x7D,0xB3^destRegPart1,0x62 /*VPTERNLOGD*/
+		#define _SEQ -0x6A,-0x40+destRegPart2,0x25,0x40,0x7D,-0x4D^destRegPart1,0x62 /*VPTERNLOGD*/
 		inst = MM512_SET_BYTES(
 			0x00,0x00,
 			_SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ,
-			0xC0+destRegPart2, 0xEF,0x40,0x7D,0xB1^destRegPart1,0x62 /*VPXORD*/
+			-0x40+destRegPart2, -0x11,0x40,0x7D,-0x4F^destRegPart1,0x62 /*VPXORD*/
 		);
 		#undef _SEQ
 	}
@@ -138,11 +138,11 @@ static HEDLEY_ALWAYS_INLINE __m512i xor_avx512_main_part_frommem(int odd, int r,
 			-1,-1,-1,-1,-1,-1
 		));
 		#undef _SEQ
-		#define _SEQ 0x96,0xC0+destRegPart2,0x25,0x40,0x7D,0xB3^destRegPart1,0x62 /*VPTERNLOGD*/
+		#define _SEQ -0x6A,-0x40+destRegPart2,0x25,0x40,0x7D,-0x4D^destRegPart1,0x62 /*VPTERNLOGD*/
 		inst = MM512_SET_BYTES(
 			0x00,0x00,
 			_SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ,
-			0x00+destRegPart2, 0x6F,0x48,0x7D,0xF1^destRegPart1,0x62 /*VMOVDQA32 load*/
+			0x00+destRegPart2, 0x6F,0x48,0x7D,-0x0F^destRegPart1,0x62 /*VMOVDQA32 load*/
 		);
 		#undef _SEQ
 	} else {
@@ -154,11 +154,11 @@ static HEDLEY_ALWAYS_INLINE __m512i xor_avx512_main_part_frommem(int odd, int r,
 			-1,-1,-1, 1,-1,-1
 		));
 		#undef _SEQ
-		#define _SEQ 0x96,0xC0+destRegPart2,0x25,0x40,0x7D,0xB3^destRegPart1,0x62 /*VPTERNLOGD*/
+		#define _SEQ -0x6A,-0x40+destRegPart2,0x25,0x40,0x7D,-0x4D^destRegPart1,0x62 /*VPTERNLOGD*/
 		inst = MM512_SET_BYTES(
 			0x00,0x00,
 			_SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ,
-			0x00+destRegPart2, 0xEF,0x48^8/*reg1 +16*/,0x7D,0xF1^destRegPart1,0x62 /*VPXORD*/
+			0x00+destRegPart2, -0x11,0x48^8/*reg1 +16*/,0x7D,-0x0F^destRegPart1,0x62 /*VPXORD*/
 		);
 		#undef _SEQ
 	}
@@ -216,11 +216,11 @@ static HEDLEY_ALWAYS_INLINE __m512i xor_avx512_merge_part_fromreg(int odd, int r
 			 0,-1,-1,-1, 0,-1
 		));
 		#undef _SEQ
-		#define _SEQ 0x96,0xC0+destRegPart2,0x25,0x40,0x7D,0xB3^destRegPart1,0x62 /*VPTERNLOGD*/
+		#define _SEQ -0x6A,-0x40+destRegPart2,0x25,0x40,0x7D,-0x4D^destRegPart1,0x62 /*VPTERNLOGD*/
 		inst = MM512_SET_BYTES(
 			0x00,0x00,
 			_SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ,
-			0xC0+destRegPart2, 0xEF,0x48^((r&16)>>1),0x7D^((r&15) << 3),0xF1^destRegPart1^0x40/*+16 reg2*/,0x62 /*VPXORD*/
+			-0x40+destRegPart2, -0x11,0x48^((r&16)>>1),0x7D^((r&15) << 3),-0x0F^destRegPart1^0x40/*+16 reg2*/,0x62 /*VPXORD*/
 		);
 		#undef _SEQ
 		
@@ -247,7 +247,7 @@ static HEDLEY_ALWAYS_INLINE __m512i xor_avx512_merge_part_fromreg(int odd, int r
 			_SEQ(14), _SEQ(12), _SEQ(10), _SEQ(8), _SEQ(6), _SEQ(4), _SEQ(2), _SEQ(0)
 		));
 		#undef _SEQ
-		#define _SEQ 0x96,0xC0+destRegPart2,0x25,0x40,0x7D,0xB3^destRegPart1,0x62 /*VPTERNLOGD*/
+		#define _SEQ -0x6A,-0x40+destRegPart2,0x25,0x40,0x7D,-0x4D^destRegPart1,0x62 /*VPTERNLOGD*/
 		inst = MM512_SET_BYTES(
 			0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 			_SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ
@@ -290,11 +290,11 @@ static HEDLEY_ALWAYS_INLINE __m512i xor_avx512_merge_part_frommem(int odd, int r
 			-1,-1,-1,-1,-1,-1
 		));
 		#undef _SEQ
-		#define _SEQ 0x96,0xC0+destRegPart2,0x25,0x40,0x7D,0xB3^destRegPart1,0x62 /*VPTERNLOGD*/
+		#define _SEQ -0x6A,-0x40+destRegPart2,0x25,0x40,0x7D,-0x4D^destRegPart1,0x62 /*VPTERNLOGD*/
 		inst = MM512_SET_BYTES(
 			0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 			_SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ,
-			0x00+destRegPart2, 0xEF,0x48^((r&16)>>1),0x7D^((r&15) << 3),0xF1^destRegPart1^0x40/*+16 reg2*/,0x62 /*VPXORD*/
+			0x00+destRegPart2, -0x11,0x48^((r&16)>>1),0x7D^((r&15) << 3),-0x0F^destRegPart1^0x40/*+16 reg2*/,0x62 /*VPXORD*/
 		);
 		#undef _SEQ
 		
@@ -322,11 +322,11 @@ static HEDLEY_ALWAYS_INLINE __m512i xor_avx512_merge_part_frommem(int odd, int r
 			-1,-1,-1,-1, 1,-1,-1
 		));
 		#undef _SEQ
-		#define _SEQ 0x96,0xC0+destRegPart2,0x25,0x40,0x7D,0xB3^destRegPart1,0x62 /*VPTERNLOGD*/
+		#define _SEQ -0x6A,-0x40+destRegPart2,0x25,0x40,0x7D,-0x4D^destRegPart1,0x62 /*VPTERNLOGD*/
 		inst = MM512_SET_BYTES(
 			-1,-1,-1,-1,-1,-1,-1,-1,
 			_SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ, _SEQ,
-			0x96,0x00+destRegPart2, 0x25,0x48^8/*reg1 +16*/,0x7D,0xF3^destRegPart1^0x40/*+16 reg2*/,0x62 /*VPTERNLOGD*/
+			-0x6A,0x00+destRegPart2, 0x25,0x48^8/*reg1 +16*/,0x7D,-0x0D^destRegPart1^0x40/*+16 reg2*/,0x62 /*VPTERNLOGD*/
 		);
 		#undef _SEQ
 		

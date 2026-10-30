@@ -84,7 +84,7 @@ static void gf16_bitdep_init128(void* dst, int polynomial, int genMode) {
 	__m128i polymask1, polymask2;
 	/* duplicate each bit in the polynomial 16 times */
 	polymask2 = _mm_set1_epi16(polynomial & 0xFFFF); /* chop off top bit, although not really necessary */
-	polymask1 = _mm_and_si128(polymask2, _mm_set_epi16(0x0100, 0x0200, 0x0400, 0x0800, 0x1000, 0x2000, 0x4000, 0x8000));
+	polymask1 = _mm_and_si128(polymask2, _mm_set_epi16(0x0100, 0x0200, 0x0400, 0x0800, 0x1000, 0x2000, 0x4000, -0x8000));
 	polymask2 = _mm_and_si128(polymask2, _mm_set_epi16(0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80));
 	polymask1 = _mm_cmpeq_epi16(_mm_setzero_si128(), polymask1);
 	polymask2 = _mm_cmpeq_epi16(_mm_setzero_si128(), polymask2);
@@ -94,7 +94,7 @@ static void gf16_bitdep_init128(void* dst, int polynomial, int genMode) {
 	
 	// pre-generate lookup tables for getting bitdeps
 	__m128i addvals1 = genMode==GF16_BITDEP_INIT128_GEN_AFFINE ? _mm_set_epi16(0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80) : _mm_set_epi16(0x80, 0x40, 0x20, 0x10, 0x08, 0x04, 0x02, 0x01);
-	__m128i addvals2 = genMode==GF16_BITDEP_INIT128_GEN_AFFINE ? _mm_set_epi16(0x0100, 0x0200, 0x0400, 0x0800, 0x1000, 0x2000, 0x4000, 0x8000) : _mm_set_epi16(0x8000, 0x4000, 0x2000, 0x1000, 0x0800, 0x0400, 0x0200, 0x0100);
+	__m128i addvals2 = genMode==GF16_BITDEP_INIT128_GEN_AFFINE ? _mm_set_epi16(0x0100, 0x0200, 0x0400, 0x0800, 0x1000, 0x2000, 0x4000, -0x8000) : _mm_set_epi16(-0x8000, 0x4000, 0x2000, 0x1000, 0x0800, 0x0400, 0x0200, 0x0100);
 	
 	for(int val=0; val<16; val++) {
 		__m128i valtest = _mm_set1_epi16(val << 12);
