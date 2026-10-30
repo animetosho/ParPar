@@ -153,7 +153,7 @@ static HEDLEY_ALWAYS_INLINE void gf16_shuffle_muladd_x_128_rvv(
 
 
 #ifdef PARPAR_INVERT_SUPPORT
-void gf16_shuffle_mul_128_rvv(const void *HEDLEY_RESTRICT scratch, void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src, size_t len, uint16_t val, void *HEDLEY_RESTRICT mutScratch) {
+void gf16_shuffle_mul_128_rvv(const void *HEDLEY_RESTRICT scratch, void* dst, const void* src, size_t len, uint16_t val, void *HEDLEY_RESTRICT mutScratch) {
 	UNUSED(mutScratch);
 #if defined(__RVV_LE)
 	vuint8m1_t poly_l = RV(vle8_v_u8m1)((const uint8_t*)scratch, 16);

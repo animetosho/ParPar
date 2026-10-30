@@ -165,7 +165,7 @@ void _FN(gf16_shuffle2x_setup_vec)(const void *HEDLEY_RESTRICT scratch, uint16_t
 #endif
 
 #ifdef PARPAR_INVERT_SUPPORT
-void _FN(gf16_shuffle2x_mul)(const void *HEDLEY_RESTRICT scratch, void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src, size_t len, uint16_t val, void *HEDLEY_RESTRICT mutScratch) {
+void _FN(gf16_shuffle2x_mul)(const void *HEDLEY_RESTRICT scratch, void* dst, const void* src, size_t len, uint16_t val, void *HEDLEY_RESTRICT mutScratch) {
 	UNUSED(mutScratch);
 #if defined(_AVAILABLE) && !defined(PARPAR_SLIM_GF16)
 	_mword shufNormLo, shufSwapLo, shufNormHi, shufSwapHi;
