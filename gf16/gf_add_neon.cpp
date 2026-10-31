@@ -124,7 +124,7 @@ void gf_add_multi_packed_clmul_neon(unsigned packedRegions, unsigned regions, vo
 }
 #endif
 
-void gf_add_multi_packpf_shuffle_neon(unsigned packedRegions, unsigned regions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const void* HEDLEY_RESTRICT prefetchIn, const void* HEDLEY_RESTRICT prefetchOut) {
+void gf_add_multi_packpf_shuffle_neon(unsigned packedRegions, unsigned regions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const void* prefetchIn, const void* prefetchOut) {
 #if defined(__ARM_NEON) && !defined(PARPAR_SLIM_GF16)
 # ifdef __aarch64__
 	gf16_blkmac_packpf(NULL, &gf_add_x_neon, 2, 8, 1, packedRegions, regions, 1, dst, src, len, sizeof(uint8x16_t)*2, NULL, 1, prefetchIn, prefetchOut);
@@ -135,7 +135,7 @@ void gf_add_multi_packpf_shuffle_neon(unsigned packedRegions, unsigned regions, 
 	UNUSED(packedRegions); UNUSED(regions); UNUSED(dst); UNUSED(src); UNUSED(len); UNUSED(prefetchIn); UNUSED(prefetchOut);
 #endif
 }
-void gf_add_multi_packpf_clmul_neon(unsigned packedRegions, unsigned regions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const void* HEDLEY_RESTRICT prefetchIn, const void* HEDLEY_RESTRICT prefetchOut) {
+void gf_add_multi_packpf_clmul_neon(unsigned packedRegions, unsigned regions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const void* prefetchIn, const void* prefetchOut) {
 #ifdef __ARM_NEON
 # ifdef __aarch64__
 	gf16_blkmac_packpf(NULL, &gf_add_x_neon, 8, 16, 1, packedRegions, regions, 1, dst, src, len, sizeof(uint8x16_t)*2, NULL, 1, prefetchIn, prefetchOut);

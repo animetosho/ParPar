@@ -36,7 +36,7 @@ void TOKENPASTE3(fnpre, _muladd_multi, fnsuf)(const void *HEDLEY_RESTRICT scratc
 	gf16_muladd_multi(scratch, &xfn, procRegions, regions, offset, dst, src, len, coefficients); \
 	finisher; \
 } \
-void TOKENPASTE3(fnpre, _muladd_multi_stridepf, fnsuf)(const void *HEDLEY_RESTRICT scratch, unsigned regions, size_t srcStride, void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch, const void* HEDLEY_RESTRICT prefetch) { \
+void TOKENPASTE3(fnpre, _muladd_multi_stridepf, fnsuf)(const void *HEDLEY_RESTRICT scratch, unsigned regions, size_t srcStride, void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch, const void* prefetch) { \
 	UNUSED(mutScratch); \
 	gf16_muladd_multi_stridepf(scratch, &xfn, procRegions, regions, srcStride, dst, src, len, coefficients, pfFactor, prefetch); \
 	finisher; \
@@ -46,7 +46,7 @@ void TOKENPASTE3(fnpre, _blkmac_packed, fnsuf)(const void *HEDLEY_RESTRICT scrat
 	gf16_blkmac_packed_xout(scratch, &xfn, procRegions, packedRegions, regions, procDstRegions, dstRegions, dst, src, len, blocksize, coefficients); \
 	finisher; \
 } \
-void TOKENPASTE3(fnpre, _blkmac_packpf, fnsuf)(const void *HEDLEY_RESTRICT scratch, unsigned packedRegions, unsigned regions, unsigned dstRegions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch, const void* HEDLEY_RESTRICT prefetchIn, const void* HEDLEY_RESTRICT prefetchOut) { \
+void TOKENPASTE3(fnpre, _blkmac_packpf, fnsuf)(const void *HEDLEY_RESTRICT scratch, unsigned packedRegions, unsigned regions, unsigned dstRegions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch, const void* prefetchIn, const void* prefetchOut) { \
 	UNUSED(mutScratch); \
 	gf16_blkmac_packpf_xout(scratch, &xfn, procRegions, packedRegions, regions, procDstRegions, dstRegions, dst, src, len, blocksize, coefficients, pfFactor, prefetchIn, prefetchOut); \
 	finisher; \
@@ -56,7 +56,7 @@ void TOKENPASTE3(fnpre, _muladd_multi, fnsuf)(const void *HEDLEY_RESTRICT scratc
 	UNUSED(mutScratch); \
 	UNUSED(scratch); UNUSED(regions); UNUSED(offset); UNUSED(dst); UNUSED(src); UNUSED(len); UNUSED(coefficients); \
 } \
-void TOKENPASTE3(fnpre, _muladd_multi_stridepf, fnsuf)(const void *HEDLEY_RESTRICT scratch, unsigned regions, size_t srcStride, void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch, const void* HEDLEY_RESTRICT prefetch) { \
+void TOKENPASTE3(fnpre, _muladd_multi_stridepf, fnsuf)(const void *HEDLEY_RESTRICT scratch, unsigned regions, size_t srcStride, void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch, const void* prefetch) { \
 	UNUSED(mutScratch); \
 	UNUSED(scratch); UNUSED(regions); UNUSED(srcStride); UNUSED(dst); UNUSED(src); UNUSED(len); UNUSED(coefficients); UNUSED(prefetch); \
 } \
@@ -64,7 +64,7 @@ void TOKENPASTE3(fnpre, _blkmac_packed, fnsuf)(const void *HEDLEY_RESTRICT scrat
 	UNUSED(mutScratch); \
 	UNUSED(scratch); UNUSED(packedRegions); UNUSED(regions); UNUSED(dstRegions); UNUSED(dst); UNUSED(src); UNUSED(len); UNUSED(coefficients); \
 } \
-void TOKENPASTE3(fnpre, _blkmac_packpf, fnsuf)(const void *HEDLEY_RESTRICT scratch, unsigned packedRegions, unsigned regions, unsigned dstRegions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch, const void* HEDLEY_RESTRICT prefetchIn, const void* HEDLEY_RESTRICT prefetchOut) { \
+void TOKENPASTE3(fnpre, _blkmac_packpf, fnsuf)(const void *HEDLEY_RESTRICT scratch, unsigned packedRegions, unsigned regions, unsigned dstRegions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch, const void* prefetchIn, const void* prefetchOut) { \
 	UNUSED(mutScratch); \
 	UNUSED(scratch); UNUSED(packedRegions); UNUSED(regions); UNUSED(dstRegions); UNUSED(dst); UNUSED(src); UNUSED(len); UNUSED(coefficients); UNUSED(prefetchIn); UNUSED(prefetchOut); \
 }
@@ -75,7 +75,7 @@ void TOKENPASTE3(fnpre, _blkmac_packed, fnsuf)(const void *HEDLEY_RESTRICT scrat
 	gf16_blkmac_packed_xout(scratch, &xfn, procRegions, packedRegions, regions, procDstRegions, dstRegions, dst, src, len, blocksize, coefficients); \
 	finisher; \
 } \
-void TOKENPASTE3(fnpre, _blkmac_packpf, fnsuf)(const void *HEDLEY_RESTRICT scratch, unsigned packedRegions, unsigned regions, unsigned dstRegions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch, const void* HEDLEY_RESTRICT prefetchIn, const void* HEDLEY_RESTRICT prefetchOut) { \
+void TOKENPASTE3(fnpre, _blkmac_packpf, fnsuf)(const void *HEDLEY_RESTRICT scratch, unsigned packedRegions, unsigned regions, unsigned dstRegions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch, const void* prefetchIn, const void* prefetchOut) { \
 	UNUSED(mutScratch); \
 	gf16_blkmac_packpf_xout(scratch, &xfn, procRegions, packedRegions, regions, procDstRegions, dstRegions, dst, src, len, blocksize, coefficients, pfFactor, prefetchIn, prefetchOut); \
 	finisher; \
@@ -85,7 +85,7 @@ void TOKENPASTE3(fnpre, _blkmac_packed, fnsuf)(const void *HEDLEY_RESTRICT scrat
 	UNUSED(mutScratch); \
 	UNUSED(scratch); UNUSED(packedRegions); UNUSED(regions); UNUSED(dstRegions); UNUSED(dst); UNUSED(src); UNUSED(len); UNUSED(coefficients); \
 } \
-void TOKENPASTE3(fnpre, _blkmac_packpf, fnsuf)(const void *HEDLEY_RESTRICT scratch, unsigned packedRegions, unsigned regions, unsigned dstRegions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch, const void* HEDLEY_RESTRICT prefetchIn, const void* HEDLEY_RESTRICT prefetchOut) { \
+void TOKENPASTE3(fnpre, _blkmac_packpf, fnsuf)(const void *HEDLEY_RESTRICT scratch, unsigned packedRegions, unsigned regions, unsigned dstRegions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch, const void* prefetchIn, const void* prefetchOut) { \
 	UNUSED(mutScratch); \
 	UNUSED(scratch); UNUSED(packedRegions); UNUSED(regions); UNUSED(dstRegions); UNUSED(dst); UNUSED(src); UNUSED(len); UNUSED(coefficients); UNUSED(prefetchIn); UNUSED(prefetchOut); \
 }
@@ -189,7 +189,7 @@ static HEDLEY_ALWAYS_INLINE void gf16_muladd_multi(const void *HEDLEY_RESTRICT s
 #endif
 
 #ifdef PARPAR_INVERT_SUPPORT
-static HEDLEY_ALWAYS_INLINE void gf16_muladd_multi_stridepf(const void *HEDLEY_RESTRICT scratch, fBlkmacPF blkmac_pf, const unsigned interleave, unsigned regions, size_t srcStride, void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, const unsigned pfFactor, const void* HEDLEY_RESTRICT prefetch) IGNORE_NULL_ADD {
+static HEDLEY_ALWAYS_INLINE void gf16_muladd_multi_stridepf(const void *HEDLEY_RESTRICT scratch, fBlkmacPF blkmac_pf, const unsigned interleave, unsigned regions, size_t srcStride, void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, const unsigned pfFactor, const void* prefetch) IGNORE_NULL_ADD {
 	uint8_t* _dst = (uint8_t*)dst + len;
 	uint8_t* srcEnd = (uint8_t*)src + len;
 	
@@ -413,7 +413,7 @@ static HEDLEY_ALWAYS_INLINE void gf16_blkmac_packed_xout(const void *HEDLEY_REST
 # define MM_HINT_WT1 _MM_HINT_ET1
 #endif
 
-static HEDLEY_ALWAYS_INLINE void gf16_blkmac_packpf(const void *HEDLEY_RESTRICT scratch, fBlkmacPF blkmac_pf, const unsigned srcInterleave, unsigned regionsPerCall, const unsigned dstInterleave, unsigned inputPackSize, unsigned srcRegions, const unsigned dstRegions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, size_t blockLen, const uint16_t *HEDLEY_RESTRICT coefficients, const unsigned pfFactor, const void* HEDLEY_RESTRICT prefetchIn, const void* HEDLEY_RESTRICT prefetchOut) IGNORE_NULL_ADD {
+static HEDLEY_ALWAYS_INLINE void gf16_blkmac_packpf(const void *HEDLEY_RESTRICT scratch, fBlkmacPF blkmac_pf, const unsigned srcInterleave, unsigned regionsPerCall, const unsigned dstInterleave, unsigned inputPackSize, unsigned srcRegions, const unsigned dstRegions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, size_t blockLen, const uint16_t *HEDLEY_RESTRICT coefficients, const unsigned pfFactor, const void* prefetchIn, const void* prefetchOut) IGNORE_NULL_ADD {
 	ASSUME(srcRegions <= inputPackSize);
 	
 	uint8_t* dstEnd = (uint8_t*)dst + len*dstInterleave;
@@ -564,7 +564,7 @@ static HEDLEY_ALWAYS_INLINE void gf16_blkmac_packpf(const void *HEDLEY_RESTRICT 
 	}
 }
 
-static HEDLEY_ALWAYS_INLINE void gf16_blkmac_packpf_xout(const void *HEDLEY_RESTRICT scratch, fBlkmacPF blkmac_pf, const unsigned srcInterleave, unsigned inputPackSize, unsigned srcRegions, const unsigned maxDstRegions, unsigned dstRegions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, size_t blockLen, const uint16_t *HEDLEY_RESTRICT coefficients, const unsigned pfFactor, const void* HEDLEY_RESTRICT prefetchIn, const void* HEDLEY_RESTRICT prefetchOut) IGNORE_NULL_ADD {
+static HEDLEY_ALWAYS_INLINE void gf16_blkmac_packpf_xout(const void *HEDLEY_RESTRICT scratch, fBlkmacPF blkmac_pf, const unsigned srcInterleave, unsigned inputPackSize, unsigned srcRegions, const unsigned maxDstRegions, unsigned dstRegions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, size_t blockLen, const uint16_t *HEDLEY_RESTRICT coefficients, const unsigned pfFactor, const void* prefetchIn, const void* prefetchOut) IGNORE_NULL_ADD {
 	if(dstRegions == 1 && maxDstRegions >= 1)
 		gf16_blkmac_packpf(scratch, blkmac_pf, srcInterleave, srcInterleave, 1, inputPackSize, srcRegions, 1, dst, src, len, blockLen, coefficients, pfFactor, prefetchIn, prefetchOut);
 	if(dstRegions == 2 && maxDstRegions >= 2)

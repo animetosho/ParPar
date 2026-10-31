@@ -83,7 +83,7 @@ void gf_add_multi_packed_generic(unsigned packedRegions, unsigned regions, void 
 }
 #endif
 
-void gf_add_multi_packpf_generic(unsigned packedRegions, unsigned regions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const void* HEDLEY_RESTRICT prefetchIn, const void* HEDLEY_RESTRICT prefetchOut) {
+void gf_add_multi_packpf_generic(unsigned packedRegions, unsigned regions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const void* prefetchIn, const void* prefetchOut) {
 	// no support for prefetching on generic implementation, so defer to regular function
 	UNUSED(prefetchIn); UNUSED(prefetchOut);
 	gf16_blkmac_packed(NULL, &gf_add_x_generic, 1, 4, 1, packedRegions, regions, 1, dst, src, len, gf16_lookup_stride(), NULL);
@@ -99,7 +99,7 @@ void gf_add_multi_packed_lookup3(unsigned packedRegions, unsigned regions, void 
 }
 #endif
 
-void gf_add_multi_packpf_lookup3(unsigned packedRegions, unsigned regions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const void* HEDLEY_RESTRICT prefetchIn, const void* HEDLEY_RESTRICT prefetchOut) {
+void gf_add_multi_packpf_lookup3(unsigned packedRegions, unsigned regions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const void* prefetchIn, const void* prefetchOut) {
 	UNUSED(prefetchIn); UNUSED(prefetchOut);
 #ifndef PARPAR_SLIM_GF16
 	gf16_blkmac_packed((void*)1, &gf_add_x_generic, 1, 4, 1, packedRegions, regions, 1, dst, src, len, gf16_lookup_stride(), NULL);

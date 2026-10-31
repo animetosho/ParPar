@@ -87,7 +87,7 @@ void gf_add_multi_packed_sve(unsigned packedRegions, unsigned regions, void *HED
 }
 #endif
 
-void gf_add_multi_packpf_sve(unsigned packedRegions, unsigned regions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const void* HEDLEY_RESTRICT prefetchIn, const void* HEDLEY_RESTRICT prefetchOut) {
+void gf_add_multi_packpf_sve(unsigned packedRegions, unsigned regions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const void* prefetchIn, const void* prefetchOut) {
 #ifdef __ARM_FEATURE_SVE
 	gf16_blkmac_packpf(NULL, &gf_add_x_sve, 3, 12, 1, packedRegions, regions, 1, dst, src, len, svcntb()*2, NULL, 1, prefetchIn, prefetchOut);
 #else
