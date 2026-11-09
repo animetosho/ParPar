@@ -103,6 +103,7 @@ struct GF16CpuCap {
 		);
 		
 		hasAVX = false; hasAVX2 = false; hasAVX512VLBW = false; hasAVX512VBMI = false; hasGFNI = false; hasBMM = false;
+		bool hasAVX10 = false;
 #if !defined(_MSC_VER) || _MSC_VER >= 1600
 		_cpuidX(cpuInfoX, 7, 0);
 		if((cpuInfo[2] & 0x1C000000) == 0x1C000000) { // has AVX + OSXSAVE + XSAVE
@@ -114,6 +115,10 @@ struct GF16CpuCap {
 					// checks AVX512BW + AVX512VL + AVX512F
 					hasAVX512VLBW = ((cpuInfoX[1] & 0xC0010000) == 0xC0010000);
 					hasAVX512VBMI = ((cpuInfoX[2] & 2) == 2 && hasAVX512VLBW);
+					
+					int cpuInfo2[4];
+					_cpuidX(cpuInfo2, 7, 1);
+					hasAVX10 = (cpuInfo2[3] & 0x80000);
 				}
 			}
 		}
@@ -122,8 +127,14 @@ struct GF16CpuCap {
 		
 		_cpuid(cpuInfo, 0x80000000);
 		if((unsigned)cpuInfo[0] >= 0x80000021) {
+			// AMD's AVX512BMM
 			_cpuid(cpuInfo, 0x80000021);
 			hasBMM = (cpuInfo[0] & 0x800000);
+		}
+		if(!hasBMM && hasAVX10) {
+			// check for AVX10_BMM
+			_cpuidX(cpuInfoX, 0x24, 1);
+			hasBMM = (cpuInfoX[2] & 2);
 		}
 		
 		_cpuid(cpuInfo, 0);
