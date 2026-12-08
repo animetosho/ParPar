@@ -227,40 +227,24 @@ bool PAR2Proc::addInput(const void* buffer, size_t size, const uint16_t* coeffs,
 	return _addInput(buffer, size, coeffs[0], coeffs, flush, cb);
 }
 #else
-static std::future<void> combine_futures(std::vector<std::future<void>>&& futures) {
-	return std::async(std::launch::async, [](std::vector<std::future<void>>&& futures) {
-		for(auto& f : futures)
-			f.get();
-	}, std::move(futures));
-}
-static std::future<bool> combine_futures_and(std::vector<std::future<bool>>&& futures) {
-	return std::async(std::launch::async, [](std::vector<std::future<bool>>&& futures) -> bool {
-		bool result = true;
-		for(auto& f : futures)
-			result = result && f.get();
-		return result;
-	}, std::move(futures));
-}
-
 template<typename T>
-std::future<void> PAR2Proc::_addInput(const void* buffer, size_t size, T inputNumOfCoeffs, bool flush) {
-	std::vector<std::future<void>> addFutures;
-	addFutures.reserve(backends.size());
+PAR2FutureList PAR2Proc::_addInput(const void* buffer, size_t size, T inputNumOfCoeffs, bool flush) {
+	PAR2FutureList addFutures(backends.size());
 	
 	for(auto& backend : backends) {
 		if(backend.currentOffset >= size) continue;
 		size_t amount = (std::min)(size-backend.currentOffset, backend.currentSliceSize);
 		if(amount == 0) continue;
-		addFutures.push_back(backend.be->addInput(static_cast<const char*>(buffer) + backend.currentOffset, amount, inputNumOfCoeffs, flush));
+		addFutures.push(backend.be->addInput(static_cast<const char*>(buffer) + backend.currentOffset, amount, inputNumOfCoeffs, flush));
 	}
 	hasAdded = true;
-	return combine_futures(std::move(addFutures));
+	return addFutures;
 }
 
-FUTURE_RETURN_T PAR2Proc::addInput(const void* buffer, size_t size, uint16_t inputNum, bool flush) {
+PAR2FutureList PAR2Proc::addInput(const void* buffer, size_t size, uint16_t inputNum, bool flush) {
 	return _addInput(buffer, size, inputNum, flush);
 }
-FUTURE_RETURN_T PAR2Proc::addInput(const void* buffer, size_t size, const uint16_t* coeffs, bool flush) {
+PAR2FutureList PAR2Proc::addInput(const void* buffer, size_t size, const uint16_t* coeffs, bool flush) {
 	return _addInput(buffer, size, coeffs, flush);
 }
 #endif
@@ -309,8 +293,8 @@ void PAR2Proc::flush() {
 			backend.be->flush();
 }
 
-FUTURE_RETURN_T PAR2Proc::endInput(IF_LIBUV(const PAR2ProcPlainCb& _finishCb)) {
 #ifdef USE_LIBUV
+void PAR2Proc::endInput(const PAR2ProcPlainCb& _finishCb) {
 	assert(!endSignalled);
 	flush();
 	finishCb = _finishCb;
@@ -323,19 +307,21 @@ FUTURE_RETURN_T PAR2Proc::endInput(IF_LIBUV(const PAR2ProcPlainCb& _finishCb)) {
 	endSignalled = true;
 	if(allIsEmpty)
 		processing_finished();
+}
 #else
+PAR2SharedFutureList PAR2Proc::endInput() {
 	flush();
-	std::vector<std::future<void>> futures;
+	PAR2SharedFutureList futures(backends.size());
 	for(auto& backend : backends) {
 		if(backend.currentSliceSize == 0) continue;
-		futures.push_back(backend.be->endInput()); // this will also call processing_finished when appropriate
+		futures.append(backend.be->endInput()); // this will also call processing_finished when appropriate
 	}
-	return combine_futures(std::move(futures));
-#endif
+	return futures;
 }
+#endif
 
-FUTURE_RETURN_BOOL_T PAR2Proc::getOutput(unsigned index, void* output  IF_LIBUV(, const PAR2ProcOutputCb& cb)) const {
 #ifdef USE_LIBUV
+void PAR2Proc::getOutput(unsigned index, void* output, const PAR2ProcOutputCb& cb) const {
 	if(!hasAdded) {
 		// no recovery was computed -> zero fill result
 		memset(output, 0, currentSliceSize);
@@ -372,19 +358,19 @@ FUTURE_RETURN_BOOL_T PAR2Proc::getOutput(unsigned index, void* output  IF_LIBUV(
 			});
 		}
 	}
-	
+}
 #else
+PAR2FutureAndList PAR2Proc::getOutput(unsigned index, void* output) const {
+	PAR2FutureAndList outFutures(backends.size());
 	
 	if(!hasAdded) {
 		// no recovery was computed -> zero fill result
 		memset(output, 0, currentSliceSize);
 		std::promise<bool> prom;
 		prom.set_value(true);
-		return prom.get_future();
+		outFutures.push(prom.get_future());
+		return outFutures;
 	}
-	
-	std::vector<std::future<bool>> outFutures;
-	outFutures.reserve(backends.size());
 	
 	for(auto& backend : backends) {
 		if(backend.currentSliceSize == 0) continue;
@@ -393,12 +379,12 @@ FUTURE_RETURN_BOOL_T PAR2Proc::getOutput(unsigned index, void* output  IF_LIBUV(
 			// no computation done on backend -> zero fill part
 			memset(outputPtr, 0, backend.currentSliceSize);
 		} else {
-			outFutures.push_back(backend.be->getOutput(index, outputPtr));
+			outFutures.push(backend.be->getOutput(index, outputPtr));
 		}
 	}
-	return combine_futures_and(std::move(outFutures));
-#endif
+	return outFutures;
 }
+#endif
 
 #ifdef USE_LIBUV
 void PAR2Proc::onBackendProcess(int numInputs) {

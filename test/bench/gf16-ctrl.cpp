@@ -145,7 +145,7 @@ static void bench_add(unsigned) {
 #ifdef USE_LIBUV
 				par2.endInput(bench_end);
 #else
-				par2.endInput().get();
+				par2.endInput().wait();
 				bench_end();
 #endif
 				break;
@@ -160,7 +160,7 @@ static void bench_add(unsigned) {
 #ifdef USE_LIBUV
 				par2.endInput(bench_end);
 #else
-				par2.endInput().get();
+				par2.endInput().wait();
 				bench_end();
 #endif
 				break;

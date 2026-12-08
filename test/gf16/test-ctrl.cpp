@@ -154,7 +154,7 @@ static void run_test(struct testProps test IF_LIBUV(, std::function<void()> cb))
 #ifdef USE_LIBUV
 				par2->endInput(endCb);
 #else
-				par2->endInput().get();
+				par2->endInput().wait();
 				endCb();
 #endif
 				break;

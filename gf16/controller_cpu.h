@@ -116,7 +116,7 @@ public:
 	void processing_finished() override;
 #ifndef USE_LIBUV
 	void waitForAdd() override;
-	FUTURE_RETURN_T endInput() override {
+	PAR2SharedFutureList endInput() override {
 # ifdef DEBUG_STAT_THREAD_EMPTY
 		endSignalled = true;
 # endif

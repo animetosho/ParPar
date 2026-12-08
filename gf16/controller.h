@@ -59,7 +59,7 @@ public:
 	}
 	inline void setIsActive(bool v) {
 		if(v) {
-			promFuture.get(); // ensure isActive is false to avoid race with discarding old promise
+			promFuture.wait(); // ensure isActive is false to avoid race with discarding old promise
 			prom = std::promise<void>();
 			promFuture = prom.get_future();
 		} else if(getIsActive())
@@ -73,6 +73,67 @@ public:
 		IF_NOT_LIBUV(promFuture = prom.get_future());
 	}
 };
+
+#ifndef USE_LIBUV
+template<template<typename T> class TFut, typename T>
+class PAR2FutureListTpl {
+protected:
+	std::vector<std::function<void()>> onDone;
+	std::vector<TFut<T>> futures;
+public:
+	inline void push(const TFut<T>& f) {
+		futures.push_back(f);
+	}
+	inline void push(TFut<T>&& f) {
+		futures.push_back(std::move(f));
+	}
+	void append(PAR2FutureListTpl<TFut, T>&& other) {
+		futures.insert(futures.end(), std::make_move_iterator(other.futures.begin()), std::make_move_iterator(other.futures.end()));
+		other.futures.clear();
+		onDone.insert(onDone.end(), std::make_move_iterator(other.onDone.begin()), std::make_move_iterator(other.onDone.end()));
+		other.onDone.clear();
+	}
+	explicit PAR2FutureListTpl(int size, std::function<void()> doneCallback = nullptr) {
+		futures.reserve(size);
+		if(doneCallback) onDone.push_back(doneCallback);
+	}
+	PAR2FutureListTpl(PAR2FutureListTpl<TFut, T>&& other) noexcept {
+		onDone = std::move(other.onDone);
+		other.onDone.clear();
+		futures = std::move(other.futures);
+		other.futures.clear();
+	}
+	~PAR2FutureListTpl() {
+		for(auto& f : futures)
+			if(f.valid()) f.wait();
+		for(auto& f : onDone) f();
+	}
+	
+	// unlike future::wait(), this invalidates all futures
+	void wait() {
+		for(auto& f : futures)
+			f.wait();
+		futures.clear();
+		for(auto& f : onDone) f();
+		onDone.clear();
+	}
+};
+using PAR2FutureList = PAR2FutureListTpl<std::future, void>;
+using PAR2SharedFutureList = PAR2FutureListTpl<std::shared_future, void>;
+class PAR2FutureAndList : public PAR2FutureListTpl<std::future, bool> {
+public:
+	explicit PAR2FutureAndList(int size, std::function<void()> doneCallback = nullptr) : PAR2FutureListTpl(size, doneCallback) {}
+	bool get() {
+		bool result = true;
+		for(auto& f : futures)
+			result = f.get() && result;
+		futures.clear();
+		for(auto& f : onDone) f();
+		onDone.clear();
+		return result;
+	}
+};
+#endif
 
 class IPAR2ProcBackend {
 protected:
@@ -112,20 +173,17 @@ protected:
 #else
 	std::atomic<unsigned> stagingActiveCount;
 	static inline void _waitForAdd(IPAR2ProcStaging& area) {
-		area.promFuture.get();
+		area.promFuture.wait();
 	}
 	template<class T>
-	inline std::future<void> _endInput(const std::vector<T>& staging) {
-		std::vector<std::shared_future<void>> futures;
-		futures.reserve(staging.size());
-		for(const auto& area : staging) {
-			futures.push_back(area.promFuture);
-		}
-		return std::async(std::launch::async, [this](std::vector<std::shared_future<void>>&& futures) {
-			for(const auto& f : futures)
-				f.get();
+	inline PAR2SharedFutureList _endInput(const std::vector<T>& staging) {
+		PAR2SharedFutureList futures(staging.size(), [this]() {
 			processing_finished();
-		}, std::move(futures));
+		});
+		for(const auto& area : staging) {
+			futures.push(area.promFuture);
+		}
+		return futures;
 	}
 	inline void stagingActiveCount_inc() {
 		stagingActiveCount.fetch_add(1, std::memory_order_relaxed);
@@ -171,11 +229,11 @@ public:
 	virtual bool fillInput(const void* buffer) = 0;
 	virtual void flush() = 0;
 #ifdef USE_LIBUV
-	FUTURE_RETURN_T endInput() {
+	void endInput() {
 		endSignalled = true;
 	}
 #else
-	virtual FUTURE_RETURN_T endInput() = 0;
+	virtual PAR2SharedFutureList endInput() = 0;
 #endif
 	// NOTE: for !defined(USE_LIBUV), this may return empty before completion, as the isActive variable is used for synchronisation (not stagingActiveCount)
 	bool isEmpty() const {
@@ -249,7 +307,7 @@ private:
 	std::unordered_map<int, struct PAR2ProcAddCbRef> addCbRefs;
 	template<typename T> bool _addInput(const void* buffer, size_t size, uint16_t inputRef, T inputNumOfCoeffs, bool flush, const PAR2ProcPlainCb& cb);
 #else
-	template<typename T> std::future<void> _addInput(const void* buffer, size_t size, T inputNumOfCoeffs, bool flush);
+	template<typename T> PAR2FutureList _addInput(const void* buffer, size_t size, T inputNumOfCoeffs, bool flush);
 #endif
 	std::vector<struct Backend> backends;
 	
@@ -291,8 +349,8 @@ public:
 	PAR2ProcBackendAddResult canAdd() const;
 #ifndef USE_LIBUV
 	void waitForAdd();
-	FUTURE_RETURN_T addInput(const void* buffer, size_t size, uint16_t inputNum, bool flush = false);
-	FUTURE_RETURN_T addInput(const void* buffer, size_t size, const uint16_t* coeffs, bool flush = false);
+	PAR2FutureList addInput(const void* buffer, size_t size, uint16_t inputNum, bool flush = false);
+	PAR2FutureList addInput(const void* buffer, size_t size, const uint16_t* coeffs, bool flush = false);
 #else
 	bool addInput(const void* buffer, size_t size, uint16_t inputNum, bool flush, const PAR2ProcPlainCb& cb);
 	bool addInput(const void* buffer, size_t size, const uint16_t* coeffs, bool flush, const PAR2ProcPlainCb& cb);
@@ -301,8 +359,13 @@ public:
 	bool dummyInput(size_t size, uint16_t inputNum, bool flush = false);
 	bool fillInput(const void* buffer, size_t size);
 	void flush();
-	FUTURE_RETURN_T endInput(IF_LIBUV(const PAR2ProcPlainCb& _finishCb));
-	FUTURE_RETURN_BOOL_T getOutput(unsigned index, void* output  IF_LIBUV(, const PAR2ProcOutputCb& cb)) const;
+#ifdef USE_LIBUV
+	void endInput(const PAR2ProcPlainCb& _finishCb);
+	void getOutput(unsigned index, void* output, const PAR2ProcOutputCb& cb) const;
+#else
+	PAR2SharedFutureList endInput();
+	PAR2FutureAndList getOutput(unsigned index, void* output) const;
+#endif
 	inline void discardOutput() {
 		hasAdded = false;
 		for(auto& backend : backends)

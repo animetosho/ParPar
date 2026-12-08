@@ -234,7 +234,7 @@ public:
 	
 #ifndef USE_LIBUV
 	void waitForAdd() override;
-	FUTURE_RETURN_T endInput() override {
+	PAR2SharedFutureList endInput() override {
 		return IPAR2ProcBackend::_endInput(staging);
 	}
 #endif
