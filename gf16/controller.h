@@ -80,6 +80,13 @@ class PAR2FutureListTpl {
 protected:
 	std::vector<std::function<void()>> onDone;
 	std::vector<TFut<T>> futures;
+	void move(PAR2FutureListTpl<TFut, T>& other) noexcept {
+		onDone = std::move(other.onDone);
+		other.onDone.clear();
+		futures = std::move(other.futures);
+		other.futures.clear();
+	}
+	
 public:
 	inline void push(const TFut<T>& f) {
 		futures.push_back(f);
@@ -93,15 +100,17 @@ public:
 		onDone.insert(onDone.end(), std::make_move_iterator(other.onDone.begin()), std::make_move_iterator(other.onDone.end()));
 		other.onDone.clear();
 	}
-	explicit PAR2FutureListTpl(int size, std::function<void()> doneCallback = nullptr) {
+	PAR2FutureListTpl() {}
+	PAR2FutureListTpl(int size, std::function<void()> doneCallback = nullptr) {
 		futures.reserve(size);
 		if(doneCallback) onDone.push_back(doneCallback);
 	}
 	PAR2FutureListTpl(PAR2FutureListTpl<TFut, T>&& other) noexcept {
-		onDone = std::move(other.onDone);
-		other.onDone.clear();
-		futures = std::move(other.futures);
-		other.futures.clear();
+		move(other);
+	}
+	PAR2FutureListTpl& operator=(PAR2FutureListTpl<TFut, T>&& other) noexcept {
+		move(other);
+		return *this;
 	}
 	~PAR2FutureListTpl() {
 		for(auto& f : futures)
@@ -122,7 +131,8 @@ using PAR2FutureList = PAR2FutureListTpl<std::future, void>;
 using PAR2SharedFutureList = PAR2FutureListTpl<std::shared_future, void>;
 class PAR2FutureAndList : public PAR2FutureListTpl<std::future, bool> {
 public:
-	explicit PAR2FutureAndList(int size, std::function<void()> doneCallback = nullptr) : PAR2FutureListTpl(size, doneCallback) {}
+	PAR2FutureAndList() : PAR2FutureListTpl() {}
+	PAR2FutureAndList(int size, std::function<void()> doneCallback = nullptr) : PAR2FutureListTpl(size, doneCallback) {}
 	bool get() {
 		bool result = true;
 		for(auto& f : futures)
