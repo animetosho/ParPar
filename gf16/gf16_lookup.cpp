@@ -578,7 +578,7 @@ void gf16_lookup3_blkmac_packed(const void *HEDLEY_RESTRICT scratch, unsigned pa
 		}
 	}
 #else
-	UNUSED(dst); UNUSED(src); UNUSED(len); UNUSED(coefficients);
+	UNUSED(regions); UNUSED(dst); UNUSED(src); UNUSED(len); UNUSED(coefficients);
 #endif
 }
 

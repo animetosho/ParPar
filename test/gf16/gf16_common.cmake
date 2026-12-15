@@ -1,6 +1,10 @@
 option(USE_LIBUV "Use libuv interface with callbacks, instead of C++11 threading + futures" OFF)
 option(ENABLE_OCL "Enable OpenCL" OFF)
 option(SLIM_GF16 "Strip out GF16 kernels that are never automatically selected" OFF)
+option(ENABLE_INVERT "Enable matrix inversion" ON)
+option(ENABLE_OCL_FUNCS "Enable OpenCL support functions" ON)
+option(ENABLE_GF16_BASIC "Enable GF16 basic functions" ON)
+option(ENABLE_GF16_POW "Enable GF16 power functions" ON)
 
 if(ENABLE_OCL)
 	add_compile_definitions(PARPAR_LIBDL_SUPPORT=1)
@@ -12,10 +16,13 @@ if(SLIM_GF16)
 	add_compile_definitions(PARPAR_SLIM_GF16=1)
 endif()
 
-set(GF16_DIR ../../gf16)
-set(SRC_DIR ../../src)
+if(NOT GF16_DIR)
+	set(GF16_DIR ../../gf16)
+endif()
+if(NOT SRC_DIR)
+	set(SRC_DIR ../../src)
+endif()
 set(GF16_CPP_SOURCES
-	${GF16_DIR}/opencl-include/cl.cpp
 	${SRC_DIR}/platform_warnings.cpp
 	
 	${GF16_DIR}/gf_add_avx2.cpp
@@ -75,8 +82,6 @@ endif()
 set(GF16_CTL_SOURCES
 	${GF16_DIR}/controller.cpp
 	${GF16_DIR}/controller_cpu.cpp
-	${GF16_DIR}/controller_ocl.cpp
-	${GF16_DIR}/controller_ocl_init.cpp
 )
 
 include_directories(${GF16_DIR}/opencl-include ${GF16_DIR})
@@ -90,12 +95,16 @@ include_directories(${GF16_DIR}/opencl-include ${GF16_DIR})
 add_library(gf16_cpp STATIC ${GF16_CPP_SOURCES})
 add_library(gf16_base STATIC ${GF16_DIR}/gf16mul.cpp)
 add_library(gf16_pmul STATIC ${GF16_DIR}/gf16pmul.cpp)
-add_library(gf16_inv STATIC ${GF16_DIR}/gfmat_inv.cpp)
 add_library(gf16_ctl STATIC ${GF16_CTL_SOURCES})
 target_link_libraries(gf16_base gf16_cpp)
 target_link_libraries(gf16_pmul gf16_cpp)
-target_link_libraries(gf16_inv gf16_base gf16_pmul)
 target_link_libraries(gf16_ctl gf16_base)
+
+if(ENABLE_INVERT)
+	add_library(gf16_inv STATIC ${GF16_DIR}/gfmat_inv.cpp)
+	target_link_libraries(gf16_inv gf16_base gf16_pmul)
+	add_compile_definitions(PARPAR_INVERT_SUPPORT=1)
+endif()
 
 if(NOT MSVC)
 	# posix_memalign may require _POSIX_C_SOURCE, but doing that on FreeBSD causes MAP_ANON* to disappear
@@ -109,20 +118,37 @@ if(NOT MSVC)
 	if(ENABLE_SANITIZE)
 		# not supported on all platforms?
 		#target_compile_options(gf16_ctl PRIVATE -fsanitize=thread)
-		#target_compile_options(gf16_inv PRIVATE -fsanitize=thread)
+		if(ENABLE_INVERT)
+			#target_compile_options(gf16_inv PRIVATE -fsanitize=thread)
+		endif()
 	else()
 		target_compile_options(gf16_base PRIVATE -fno-rtti -fno-exceptions)
 		target_compile_options(gf16_pmul PRIVATE -fno-rtti -fno-exceptions)
-		target_compile_options(gf16_inv PRIVATE -fno-rtti -fno-exceptions)
+		if(ENABLE_INVERT)
+			target_compile_options(gf16_inv PRIVATE -fno-rtti -fno-exceptions)
+		endif()
 		target_compile_options(gf16_cpp PRIVATE -fno-rtti -fno-exceptions)
 		target_compile_options(gf16_ctl PRIVATE -fno-rtti)
 	endif()
 endif()
 
-add_compile_definitions(PARPAR_INVERT_SUPPORT=1)
-add_compile_definitions(PARPAR_OPENCL_SUPPORT=1)  # enables OpenCL support functions (unrelated to actual OpenCL support)
-add_compile_definitions(PARPAR_INCLUDE_BASIC_OPS=1)
-add_compile_definitions(PARPAR_POW_SUPPORT=1)
+if(ENABLE_OCL_FUNCS)
+	add_compile_definitions(PARPAR_OPENCL_SUPPORT=1)  # enables OpenCL support functions (unrelated to actual OpenCL support)
+	set(GF16_CPP_SOURCES ${GF16_CPP_SOURCES}
+		${GF16_DIR}/opencl-include/cl.cpp
+	)
+	set(GF16_CTL_SOURCES
+		${GF16_CTL_SOURCES}
+		${GF16_DIR}/controller_ocl.cpp
+		${GF16_DIR}/controller_ocl_init.cpp
+	)
+endif()
+if(ENABLE_GF16_BASIC)
+	add_compile_definitions(PARPAR_INCLUDE_BASIC_OPS=1)
+endif()
+if(ENABLE_GF16_POW)
+	add_compile_definitions(PARPAR_POW_SUPPORT=1)
+endif()
 
 if(MSVC)
 	if(IS_X86)

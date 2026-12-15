@@ -12,8 +12,12 @@ if(ENABLE_MULTIMD5)
 	add_compile_definitions(PARPAR_ENABLE_HASHER_MULTIMD5=1)
 endif()
 
-set(HASHER_DIR ../../hasher)
-set(SRC_DIR ../../src)
+if(NOT HASHER_DIR)
+	set(HASHER_DIR ../../hasher)
+endif()
+if(NOT SRC_DIR)
+	set(SRC_DIR ../../src)
+endif()
 set(HASHER_CPP_SOURCES
 	${HASHER_DIR}/hasher.cpp
 	${HASHER_DIR}/hasher_input.cpp
@@ -40,7 +44,6 @@ set(HASHER_CPP_SOURCES
 
 include_directories(${HASHER_DIR})
 
-add_compile_definitions(PARPAR_INVERT_SUPPORT=1)
 add_library(hasher STATIC ${HASHER_CPP_SOURCES})
 
 if(NOT MSVC)
