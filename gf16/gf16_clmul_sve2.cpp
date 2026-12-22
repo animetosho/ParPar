@@ -5,7 +5,7 @@
 #if defined(__ARM_FEATURE_SVE2)
 
 static HEDLEY_ALWAYS_INLINE void gf16_clmul_sve2_round(const void* src, svuint8_t* low1, svuint8_t* low2, svuint8_t* mid1, svuint8_t* mid2, svuint8_t* high1, svuint8_t* high2, svuint8_t coeff) {
-	svuint8x2_t data = svld2_u8(svptrue_b8(), src);
+	svuint8x2_t data = svld2_u8(svptrue_b8(), static_cast<const uint8_t*>(src));
 	svuint8_t swapCoeff = svreinterpret_u8_u16(NOMASK(svrevb_u16, svreinterpret_u16_u8(coeff)));
 	svuint8_t midCoeff = NOMASK(sveor_u8, coeff, swapCoeff);
 	

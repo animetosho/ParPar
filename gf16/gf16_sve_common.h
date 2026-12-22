@@ -20,29 +20,35 @@ static HEDLEY_ALWAYS_INLINE svint16_t gf16_vec_mul2_sve(svint16_t v) {
 	);
 }
 
+static HEDLEY_ALWAYS_INLINE svuint8_t sve_load_u8(const void* src) {
+	return svld1_u8(svptrue_b8(), static_cast<const uint8_t*>(src));
+}
+static HEDLEY_ALWAYS_INLINE void sve_store_u8(void *HEDLEY_RESTRICT dst, svuint8_t v) {
+	svst1_u8(svptrue_b8(), static_cast<uint8_t*>(dst), v);
+}
 
 // copying prepare block for both shuffle/clmul
 static HEDLEY_ALWAYS_INLINE void gf16_prepare_block_sve(void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src) {
-	svst1_u8(svptrue_b8(), dst, svld1_u8(svptrue_b8(), src));
-	svst1_vnum_u8(svptrue_b8(), dst, 1, svld1_vnum_u8(svptrue_b8(), src, 1));
+	sve_store_u8(dst, sve_load_u8(src));
+	svst1_vnum_u8(svptrue_b8(), static_cast<uint8_t*>(dst), 1, svld1_vnum_u8(svptrue_b8(), static_cast<const uint8_t *HEDLEY_RESTRICT>(src), 1));
 }
 static HEDLEY_ALWAYS_INLINE void gf16_prepare_half_block_sve(void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src) {
-	svst1_u8(svptrue_b8(), dst, svld1_u8(svptrue_b8(), src));
+	sve_store_u8(dst, sve_load_u8(src));
 }
 // final block
 static HEDLEY_ALWAYS_INLINE void gf16_prepare_blocku_sve(void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src, size_t remaining) {
-	svst1_u8(svptrue_b8(), dst, svld1_u8(svwhilelt_b8_u64(0, remaining), src));
-	svst1_vnum_u8(svptrue_b8(), dst, 1, svld1_vnum_u8(svwhilelt_b8_u64(svcntb(), remaining), src, 1));
+	sve_store_u8(dst, svld1_u8(svwhilelt_b8_u64(0, remaining), static_cast<const uint8_t *HEDLEY_RESTRICT>(src)));
+	svst1_vnum_u8(svptrue_b8(), static_cast<uint8_t*>(dst), 1, svld1_vnum_u8(svwhilelt_b8_u64(svcntb(), remaining), static_cast<const uint8_t *HEDLEY_RESTRICT>(src), 1));
 }
 static HEDLEY_ALWAYS_INLINE void gf16_prepare_half_blocku_sve(void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src, size_t remaining) {
-	svst1_u8(svptrue_b8(), dst, svld1_u8(svwhilelt_b8_u64(0, remaining), src));
+	sve_store_u8(dst, svld1_u8(svwhilelt_b8_u64(0, remaining), static_cast<const uint8_t *HEDLEY_RESTRICT>(src)));
 }
 static HEDLEY_ALWAYS_INLINE void gf16_finish_blocku_sve(void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src, size_t remaining) {
-	svst1_u8(svwhilelt_b8_u64(0, remaining), dst, svld1_u8(svptrue_b8(), src));
-	svst1_vnum_u8(svwhilelt_b8_u64(svcntb(), remaining), dst, 1, svld1_vnum_u8(svptrue_b8(), src, 1));
+	svst1_u8(svwhilelt_b8_u64(0, remaining), static_cast<uint8_t*>(dst), sve_load_u8(src));
+	svst1_vnum_u8(svwhilelt_b8_u64(svcntb(), remaining), static_cast<uint8_t*>(dst), 1, svld1_vnum_u8(svptrue_b8(), static_cast<const uint8_t *HEDLEY_RESTRICT>(src), 1));
 }
 static HEDLEY_ALWAYS_INLINE void gf16_finish_half_blocku_sve(void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src, size_t remaining) {
-	svst1_u8(svwhilelt_b8_u64(0, remaining), dst, svld1_u8(svptrue_b8(), src));
+	svst1_u8(svwhilelt_b8_u64(0, remaining), static_cast<uint8_t*>(dst), sve_load_u8(src));
 }
 
 #if defined(_MSC_VER) && !defined(__clang__)

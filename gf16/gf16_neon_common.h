@@ -100,8 +100,12 @@ static HEDLEY_ALWAYS_INLINE uint8x16_t vmakeq_u8(
 #  define CACHELINE_SIZE 32  // Cortex A7?
 # endif
 # if defined(_MSC_VER) && !defined(__clang__)
-#  define PREFETCH_MEM(addr, rw) __prefetch(addr)
-// TODO: ARM64 intrin is a little different
+#  ifdef _M_ARM64
+#   include <intrin.h>
+#   define PREFETCH_MEM(addr, rw) __prefetch2(addr, rw ? 0x12 /*PSTL2KEEP*/ : 2 /*PLDL2KEEP*/ )
+#  else
+#   define PREFETCH_MEM(addr, rw) __prefetch(addr)
+#  endif
 # else
 #  define PREFETCH_MEM(addr, rw) __builtin_prefetch(addr, rw, 2)
 # endif
@@ -113,7 +117,7 @@ static HEDLEY_ALWAYS_INLINE void gf16_prepare_block_neon(void *HEDLEY_RESTRICT d
 	// slightly more efficent than the latter, if we have the Clang crash workaround in place
 	vst2q_u8((uint8_t*)__builtin_assume_aligned(dst, 32), vld2q_u8((uint8_t*)src));
 #else
-	vst1q_u8_x2_align(dst, _vld1q_u8_x2(src));
+	vst1q_u8_x2_align(static_cast<uint8_t*>(dst), _vld1q_u8_x2(static_cast<const uint8_t*>(src)));
 #endif
 }
 // final block
@@ -126,7 +130,7 @@ static HEDLEY_ALWAYS_INLINE void gf16_finish_block_neon(void *HEDLEY_RESTRICT ds
 #if defined(__clang__) && !(defined(__aarch64__) || __clang_major__<9 || __clang_major__>12)
 	vst2q_u8((uint8_t*)dst, vld2q_u8((uint8_t*)__builtin_assume_aligned(src, 32)));
 #else
-	_vst1q_u8_x2(dst, vld1q_u8_x2_align(src));
+	_vst1q_u8_x2(static_cast<uint8_t*>(dst), vld1q_u8_x2_align(static_cast<const uint8_t*>(src)));
 #endif
 }
 #endif

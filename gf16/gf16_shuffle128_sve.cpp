@@ -76,7 +76,7 @@ static HEDLEY_ALWAYS_INLINE void gf16_shuffle128_sve_round(svuint8x2_t va, svuin
 
 
 #define SVE_CALC_TABLE_MUL16(...) gf16_shuffle128_sve_mul16_tables(poly, __VA_ARGS__)
-#define SVE_CALC_TABLE_LOAD_SCRATCH(s) svuint8_t poly = svld1rq_u8(svptrue_b8(), s)
+#define SVE_CALC_TABLE_LOAD_SCRATCH(s) svuint8_t poly = svld1rq_u8(svptrue_b8(), static_cast<const uint8_t *HEDLEY_RESTRICT>(s))
 #define SVE_ROUND1 gf16_shuffle128_sve_round1
 #define SVE_ROUND gf16_shuffle128_sve_round
 #define _FNSUFFIX _128_sve

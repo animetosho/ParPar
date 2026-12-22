@@ -45,9 +45,10 @@ static HEDLEY_ALWAYS_INLINE void gf16_shuffle512_sve2_calc_tables(
 	svuint8_t* tbl_Dl0, svuint8_t* tbl_Dl1, svuint8_t* tbl_Dl2, 
 	svuint8_t* tbl_Dh0, svuint8_t* tbl_Dh1, svuint8_t* tbl_Dh2
 ) {
+	const uint8_t *HEDLEY_RESTRICT _scratch = static_cast<const uint8_t *HEDLEY_RESTRICT>(scratch);
 	svuint8x2_t poly = svcreate2_u8(
-		svld1_u8(svwhilelt_b8_u32(0, 64), scratch),
-		svld1_u8(svwhilelt_b8_u32(0, 64), (uint8_t*)scratch + 64)
+		svld1_u8(svwhilelt_b8_u32(0, 64), _scratch),
+		svld1_u8(svwhilelt_b8_u32(0, 64), _scratch + 64)
 	);
 	
 	svint16_t val = svld1_s16(svwhilelt_b16_u32(0, srcCount), (int16_t*)coefficients);
