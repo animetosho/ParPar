@@ -9,8 +9,6 @@
 #define GF16_POLYNOMIAL 0x1100b
 #define GF16_MULTBY_TWO(p) (((p) << 1) ^ (GF16_POLYNOMIAL & -((p) >> 15)))
 
-#define UNUSED(...) (void)(__VA_ARGS__)
-
 #ifdef _MSC_VER
 # pragma warning (disable : 4146)
 #endif

@@ -2,9 +2,6 @@
 #include "../src/platform.h"
 #include "../src/hedley.h"
 
-#ifndef UNUSED
-# define UNUSED(...) (void)(__VA_ARGS__)
-#endif
 
 
 #ifdef LOAD_STATE

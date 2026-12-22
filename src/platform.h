@@ -331,6 +331,15 @@ HEDLEY_WARNING("NEON disabled due to missing arm_neon.h header");
 #endif
 
 
+// flag unused variable
+#if defined(__cplusplus) && __cplusplus >= 201100
+	// MSVC doesn't like casting SVE vectors to void in C++, so use this alternative instead
+	#define UNUSED(x) [&x]{}()
+#else
+	#define UNUSED(x) (void)(x)
+#endif
+
+
 // read/write to pointer
 #include <string.h>
 #include "stdint.h"

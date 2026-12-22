@@ -91,6 +91,17 @@ include_directories(${GF16_DIR}/opencl-include ${GF16_DIR})
 #else()
 #	add_compile_options(-fno-exceptions)
 #endif()
+if(ENABLE_OCL_FUNCS)
+	add_compile_definitions(PARPAR_OPENCL_SUPPORT=1)  # enables OpenCL support functions (unrelated to actual OpenCL support)
+	set(GF16_CPP_SOURCES ${GF16_CPP_SOURCES}
+		${GF16_DIR}/opencl-include/cl.cpp
+	)
+	set(GF16_CTL_SOURCES
+		${GF16_CTL_SOURCES}
+		${GF16_DIR}/controller_ocl.cpp
+		${GF16_DIR}/controller_ocl_init.cpp
+	)
+endif()
 
 add_library(gf16_cpp STATIC ${GF16_CPP_SOURCES})
 add_library(gf16_base STATIC ${GF16_DIR}/gf16mul.cpp)
@@ -132,17 +143,6 @@ if(NOT MSVC)
 	endif()
 endif()
 
-if(ENABLE_OCL_FUNCS)
-	add_compile_definitions(PARPAR_OPENCL_SUPPORT=1)  # enables OpenCL support functions (unrelated to actual OpenCL support)
-	set(GF16_CPP_SOURCES ${GF16_CPP_SOURCES}
-		${GF16_DIR}/opencl-include/cl.cpp
-	)
-	set(GF16_CTL_SOURCES
-		${GF16_CTL_SOURCES}
-		${GF16_DIR}/controller_ocl.cpp
-		${GF16_DIR}/controller_ocl_init.cpp
-	)
-endif()
 if(ENABLE_GF16_BASIC)
 	add_compile_definitions(PARPAR_INCLUDE_BASIC_OPS=1)
 endif()

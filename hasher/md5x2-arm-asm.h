@@ -6,9 +6,6 @@
 # define STR(x) STR_HELPER(x)
 #endif
 
-#ifndef UNUSED
-# define UNUSED(...) (void)(__VA_ARGS__)
-#endif
 
 // parent function which inlines this, may need to be marked as targeting ARM
 #if !defined(__aarch64__) && (!defined(__clang__) || (defined(__ARM_ARCH_ISA_THUMB) && __ARM_ARCH_ISA_THUMB < 2))

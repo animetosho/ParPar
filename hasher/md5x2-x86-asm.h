@@ -6,10 +6,6 @@
 # define STR(x) STR_HELPER(x)
 #endif
 
-#ifndef UNUSED
-# define UNUSED(...) (void)(__VA_ARGS__)
-#endif
-
 
 static HEDLEY_ALWAYS_INLINE void md5_process_block_x2_scalar(uint32_t* state, const uint8_t* const* HEDLEY_RESTRICT data, size_t offset) {
 	UNUSED(offset);
