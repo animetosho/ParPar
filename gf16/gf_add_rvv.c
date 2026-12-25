@@ -62,7 +62,8 @@ static HEDLEY_ALWAYS_INLINE void gf_add_x_rvv(
 #ifdef PARPAR_INCLUDE_BASIC_OPS
 void gf_add_multi_rvv(unsigned regions, size_t offset, void *HEDLEY_RESTRICT dst, const void* const*HEDLEY_RESTRICT src, size_t len) {
 #ifdef __riscv_vector
-	gf16_muladd_multi((void*)2, &gf_add_x_rvv, 4, regions, offset, dst, src, len, NULL);
+	// also used by CLMul, which has a stride of one vector
+	gf16_muladd_multi((void*)1, &gf_add_x_rvv, 4, regions, offset, dst, src, len, NULL);
 #else
 	UNUSED(regions); UNUSED(offset); UNUSED(dst); UNUSED(src); UNUSED(len);
 #endif
