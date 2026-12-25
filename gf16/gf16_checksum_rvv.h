@@ -32,12 +32,11 @@ static HEDLEY_ALWAYS_INLINE void gf16_checksum_blocku_rvv(const void *HEDLEY_RES
 	v = gf16_vec_mul2_rvv(v);
 	int8_t* _src = (int8_t*)src;
 	
-#ifndef __riscv_v_intrinsic
 	size_t vlmax = RV(vsetvlmax_e8m1)();
-#endif
 	vint8m1_t v8 = RV(vreinterpret_v_i16m1_i8m1)(v);
 	while(amount) {
-		size_t vl = RV(vsetvl_e8m1)(amount);
+		// all but the last iteration must cover a full vector, but vsetvl can return less than VLMAX if VLMAX < amount < 2*VLMAX
+		size_t vl = RV(vsetvl_e8m1)(amount < vlmax ? amount : vlmax);
 		
 #ifdef __riscv_v_intrinsic
 		v8 = RV(vxor_vv_i8m1_tu)(v8, v8, RV(vle8_v_i8m1)(_src, vl), vl);
