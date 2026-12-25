@@ -774,6 +774,15 @@ int main(int argc, char** argv) {
 						return 1;
 					}
 					
+					// add_multi over an odd number of strides
+					memcpy(dst, src2, regionSize);
+					g.add_multi(maxRegions, 0, dst, (const void**)srcM, regionSize - g.info().stride);
+					if(memcmp(dst, ref, regionSize - g.info().stride)) {
+						std::cout << "Add_multi (" << maxRegions << ", odd strides) failure: " << g.info().name << std::endl;
+						display_mem_diff(ref, dst, (regionSize - g.info().stride)/2);
+						return 1;
+					}
+					
 					// packed add_multi
 					for(unsigned blankRegions=0; blankRegions<3; blankRegions++) {
 						if(blankRegions + maxRegions >= MAX_TEST_REGIONS) break;
