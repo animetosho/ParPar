@@ -302,8 +302,8 @@ console.log('Creating random input files...');
 // use RC4 as a fast (and consistent) random number generator (pseudoRandomBytes is sloooowwww)
 function writeRndFile(name, size) {
 	if(skipFileCreate && fs.existsSync(tmpDir + name)) return;
-	var fd = fs.openSync(tmpDir + name, 'w');
 	var rand = crypto.createCipheriv('rc4', 'my_incredibly_strong_password' + name, '');
+	var fd = fs.openSync(tmpDir + name, 'w');
 	rand.setAutoPadding(false);
 	var nullBuf = allocBuffer(1024*16);
 	nullBuf.fill(0);
