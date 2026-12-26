@@ -32,11 +32,14 @@ static HEDLEY_ALWAYS_INLINE void gf16_checksum_blocku_rvv(const void *HEDLEY_RES
 	v = gf16_vec_mul2_rvv(v);
 	int8_t* _src = (int8_t*)src;
 	
-#ifndef __riscv_v_intrinsic
 	size_t vlmax = RV(vsetvlmax_e8m1)();
-#endif
 	vint8m1_t v8 = RV(vreinterpret_v_i16m1_i8m1)(v);
-	while(amount) {
+	while(amount >= vlmax) {
+		v8 = RV(vxor_vv_i8m1)(v8, RV(vle8_v_i8m1)(_src, vlmax), vlmax);
+		amount -= vlmax;
+		_src += vlmax;
+	}
+	if(amount) {
 		size_t vl = RV(vsetvl_e8m1)(amount);
 		
 #ifdef __riscv_v_intrinsic
@@ -47,8 +50,6 @@ static HEDLEY_ALWAYS_INLINE void gf16_checksum_blocku_rvv(const void *HEDLEY_RES
 		memcpy(&tmp, _src, vl);
 		v8 = RV(vxor_vv_i8m1)(v8, tmp, vlmax);
 #endif
-		amount -= vl;
-		_src += vl;
 	}
 	
 	*(vint8m1_t*)checksum = v8;
