@@ -24,6 +24,9 @@ FUNCS(aarch64);
 #define GF16_XOR_AARCH64_LANES 16
 #define GF16_XOR_AARCH64_WIDTH 16
 #define GF16_XOR_AARCH64_STRIDE 256
+#ifndef GF16_XOR_AARCH64_INTERLEAVE
+# define GF16_XOR_AARCH64_INTERLEAVE 16
+#endif
 
 int gf16_xor_is_available_aarch64(void);
 void gf16_xor_aarch64_calc_masks(uint16_t coefficient, uint16_t masks[GF16_XOR_AARCH64_LANES]);

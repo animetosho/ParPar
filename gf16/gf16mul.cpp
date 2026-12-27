@@ -439,10 +439,10 @@ Galois16MethodInfo Galois16Mul::info(Galois16Methods _method) {
 		} break;
 		case GF16_XOR_JIT_AARCH64:
 			_info.alignment = 32;
-			_info.prefetchDownscale = 1;
+			_info.prefetchDownscale = 0;
 			_info.stride = 256;
 			_info.cksumSize = 16;
-			_info.idealInputMultiple = 1;
+			_info.idealInputMultiple = GF16_XOR_AARCH64_INTERLEAVE;
 		break;
 		
 		case GF16_LOOKUP_SSE2:
