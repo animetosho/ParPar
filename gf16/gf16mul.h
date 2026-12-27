@@ -71,7 +71,7 @@ enum Galois16Methods {
 	GF16_CLMUL_SHA3,
 	GF16_CLMUL_SVE2,
 	GF16_CLMUL_RVV,
-	GF16_XOR_JIT_AARCH64
+	GF16_XOR_JIT_AARCH64  // *
 	// TODO: consider non-transforming shuffle/affine
 };
 static const char* Galois16MethodsText[] = {

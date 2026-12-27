@@ -25,7 +25,7 @@ FUNCS(aarch64);
 #define GF16_XOR_AARCH64_WIDTH 16
 #define GF16_XOR_AARCH64_STRIDE 256
 #ifndef GF16_XOR_AARCH64_INTERLEAVE
-# define GF16_XOR_AARCH64_INTERLEAVE 16
+# define GF16_XOR_AARCH64_INTERLEAVE 12
 #endif
 
 int gf16_xor_is_available_aarch64(void);
@@ -59,10 +59,10 @@ void gf16_xor_jit_muladd_multi_avx512(const void *HEDLEY_RESTRICT scratch, unsig
 void gf16_xor_jit_blkmac_packed_avx512(const void *HEDLEY_RESTRICT scratch, unsigned packRegions, unsigned regions, unsigned dstRegions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch);
 #ifdef PARPAR_INVERT_SUPPORT
 void gf16_xor_jit_muladd_multi_aarch64(const void *HEDLEY_RESTRICT scratch, unsigned regions, size_t offset, void *HEDLEY_RESTRICT dst, const void* const*HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch);
-void gf16_xor_jit_muladd_multi_stridepf_aarch64(const void *HEDLEY_RESTRICT scratch, unsigned regions, size_t srcStride, void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch, const void* HEDLEY_RESTRICT prefetch);
+void gf16_xor_jit_muladd_multi_stridepf_aarch64(const void *HEDLEY_RESTRICT scratch, unsigned regions, size_t srcStride, void *HEDLEY_RESTRICT dst, const void *HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch, const void* prefetch);
 #endif
 void gf16_xor_jit_blkmac_packed_aarch64(const void *HEDLEY_RESTRICT scratch, unsigned packRegions, unsigned regions, unsigned dstRegions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch);
-void gf16_xor_jit_blkmac_packpf_aarch64(const void *HEDLEY_RESTRICT scratch, unsigned packRegions, unsigned regions, unsigned dstRegions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch, const void* HEDLEY_RESTRICT prefetchIn, const void* HEDLEY_RESTRICT prefetchOut);
+void gf16_xor_jit_blkmac_packpf_aarch64(const void *HEDLEY_RESTRICT scratch, unsigned packRegions, unsigned regions, unsigned dstRegions, void *HEDLEY_RESTRICT dst, const void* HEDLEY_RESTRICT src, size_t len, const uint16_t *HEDLEY_RESTRICT coefficients, void *HEDLEY_RESTRICT mutScratch, const void* prefetchIn, const void* prefetchOut);
 
 void gf16_xor_jit_uninit(void* scratch);
 void gf16_xor_jit_uninit_aarch64(void* scratch);

@@ -19,7 +19,7 @@ static HEDLEY_ALWAYS_INLINE void gf_add_x_neon(
 	ASSUME((len & (sizeof(uint8x16_t)*2-1)) == 0);
 	ASSUME(((uintptr_t)_dst1 & (sizeof(uint8x16_t)-1)) == 0);
 	ASSUME(len > 0);
-
+	
 	GF16_BLKMAC_SRCDST_UNUSED(18, 1);
 	UNUSED(scratch); UNUSED(coefficients);
 	
@@ -101,7 +101,7 @@ static HEDLEY_ALWAYS_INLINE void gf_add_x16_neon(
 	ASSUME((len & (sizeof(uint8x16_t)*16-1)) == 0);
 	ASSUME(((uintptr_t)_dst1 & (sizeof(uint8x16_t)-1)) == 0);
 	ASSUME(len > 0);
-	
+
 	GF16_BLKMAC_SRCDST_UNUSED(18, 1);
 	UNUSED(scratch); UNUSED(coefficients);
 
