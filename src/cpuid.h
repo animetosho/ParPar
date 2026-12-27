@@ -152,7 +152,7 @@ static unsigned long getauxval(unsigned long cap) {
 #   undef CPU_HAS_NEON
 #   define CPU_HAS_NEON (cpuHasFeature("hw.optional.neon"))
 #   undef CPU_HAS_ARMCRC
-#   define CPU_HAS_ARMCRC (cpuHasFeature("hw.optional.armv8_crc32"))
+#   define CPU_HAS_ARMCRC (cpuHasFeature("hw.optional.armv8_crc32") || cpuHasFeature("hw.optional.arm.FEAT_CRC32"))
 #   undef CPU_HAS_NEON_SHA3
 #   define CPU_HAS_NEON_SHA3 (cpuHasFeature("hw.optional.armv8_2_sha3") || cpuHasFeature("hw.optional.arm.FEAT_SHA3"))
 	static inline bool cpuHasFeature(const char* feature) {

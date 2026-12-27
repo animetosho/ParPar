@@ -249,9 +249,9 @@ HEDLEY_WARNING("GFNI disabled on GCC < 10 due to incorrect GF2P8AFFINEQB operand
 # undef __AVX512F__
 #endif
 
-#if (defined(_MSC_VER) && defined(__clang__)) || (defined(PARPAR_SLIM_GF16) && defined(__APPLE__))
+#if (defined(_MSC_VER) && defined(__clang__)) || defined(__APPLE__)
 // ClangCL's SVE is broken in 20.1.8, so disabled until fixed
-// No Apple CPU supports SVE, and there's no defined way to detect it, meaning it'll never get used in practice (even if a later CPU supports SVE), so strip out SVE functionality for now
+// Apple runtime detection in src/cpuid.h never enables SVE/SVE2, so strip out SVE functionality for Apple builds
 # ifdef __ARM_FEATURE_SVE
 #  undef __ARM_FEATURE_SVE
 # endif
