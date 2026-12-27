@@ -7,7 +7,8 @@ const int MAX_TEST_REGIONS = 20;
 const int MAX_TEST_OUTPUTS = 17;
 // earlier GCC doesn't like `const int` used for alignment statements, so use a define instead
 #define REGION_ALIGNMENT 4096
-const unsigned REGION_SIZE = MAX_TEST_REGIONS * 1024; // largest stride = 1024 bytes from Xor512
+const unsigned MAX_STRIDE = 1024; // largest stride = 1024 bytes from Xor512
+const unsigned REGION_SIZE = MAX_TEST_REGIONS * MAX_STRIDE;
 const int MAX_PACK_REGIONS = 8; // should be <= MAX_TEST_REGIONS (because we re-use the memory allocated for it)
 const int MAX_MISALIGN = 3; // maximum misaligned bytes to test finish_packed
 
@@ -122,6 +123,8 @@ int main(int argc, char** argv) {
 		std::cout << std::endl;
 	}
 	
+	int regionStrides[] = {1, 16}; // must be less than MAX_TEST_REGIONS
+	
 	for(int seed : seeds) {
 		// generate source regions
 		srand(seed);
@@ -129,6 +132,9 @@ int main(int argc, char** argv) {
 			src[i] = rand() & 0xffff;
 		for(auto& word : src2)
 			word = rand() & 0xffff;
+		
+		char rndFillCmp[MAX_STRIDE];
+		memset(rndFillCmp, seed&0xff, MAX_STRIDE);
 		
 		// test cksum
 		if(testCksum) {
@@ -201,41 +207,59 @@ int main(int argc, char** argv) {
 			std::cout << "Testing prepare/finish..." << std::endl;
 			for(const auto& g : gf) {
 				if(!g.needPrepare()) continue;
-				//const unsigned regionSize = rounddown_to(REGION_SIZE, g.info().stride);
-				const unsigned regionSize = MAX_TEST_REGIONS * g.info().stride;
-				if(verbose) std::cout << "  " << g.info().name << std::endl;
-				memset(dst, seed&0xff, REGION_SIZE); // scramble, to ensure we're actually doing something
-				g.prepare(dst, src, regionSize);
-				g.finish(dst, regionSize);
-				if(memcmp(dst, src, regionSize)) {
-					std::cout << "Prepare/finish failure: " << g.info().name << std::endl;
-					display_mem_diff(src, dst, regionSize/2);
-					return 1;
-				}
-				// test prepare not aligned to stride
-				for(int offset = -(int)g.info().stride+1; offset < 0; offset++) {
-					memset(dst, seed&0xff, REGION_SIZE); // fill with non-zero to test zero-fill
-					g.prepare(dst, src, regionSize + offset);
+				const unsigned stride = g.info().stride;
+				for(const auto strideCount : regionStrides) {
+					const unsigned regionSize = strideCount * stride;
+					if(verbose) std::cout << "  " << g.info().name << std::endl;
+					memset(dst, seed&0xff, REGION_SIZE); // scramble, to ensure we're actually doing something
+					g.prepare(dst, src, regionSize);
 					g.finish(dst, regionSize);
-					if(memcmp(dst, src, regionSize + offset)) {
-						std::cout << "Prepare/finish misaligned (" << offset << ") failure: " << g.info().name << std::endl;
+					if(memcmp(dst, src, regionSize)) {
+						std::cout << "Prepare/finish failure: " << g.info().name << std::endl;
 						display_mem_diff(src, dst, regionSize/2);
 						return 1;
 					}
-					if(memcmp((uint8_t*)dst + regionSize + offset, zeroes, -offset)) {
-						std::cout << "Prepare/finish misaligned zero-fill (" << offset << ") failure: " << g.info().name << std::endl;
-						print_mem_region(dst, (regionSize-g.info().stride)>>1, regionSize>>1);
+					if(memcmp(dst+regionSize/2, rndFillCmp, stride)) {
+						std::cout << "Prepare/finish overflow: " << g.info().name << std::endl;
+						print_mem_region(dst+regionSize/2, 0, stride>>1);
 						return 1;
 					}
-				}
-				// test in-situ prepare
-				memcpy(dst, src, regionSize);
-				g.prepare(dst, dst, regionSize);
-				g.finish(dst, regionSize);
-				if(memcmp(dst, src, regionSize)) {
-					std::cout << "Prepare/finish in-situ failure: " << g.info().name << std::endl;
-					display_mem_diff(src, dst, regionSize/2);
-					return 1;
+					// test prepare not aligned to stride
+					for(int offset = -(int)stride+1; offset < 0; offset++) {
+						memset(dst, seed&0xff, REGION_SIZE); // fill with non-zero to test zero-fill
+						g.prepare(dst, src, regionSize + offset);
+						g.finish(dst, regionSize);
+						if(memcmp(dst, src, regionSize + offset)) {
+							std::cout << "Prepare/finish misaligned (" << offset << ") failure: " << g.info().name << std::endl;
+							display_mem_diff(src, dst, regionSize/2);
+							return 1;
+						}
+						if(memcmp((uint8_t*)dst + regionSize + offset, zeroes, -offset)) {
+							std::cout << "Prepare/finish misaligned zero-fill (" << offset << ") failure: " << g.info().name << std::endl;
+							print_mem_region(dst, (regionSize-stride)>>1, regionSize>>1);
+							return 1;
+						}
+						if(memcmp(dst+(regionSize+stride)/2, rndFillCmp, stride)) {
+							std::cout << "Prepare/finish overflow: " << g.info().name << std::endl;
+							print_mem_region(dst+(regionSize+stride)/2, 0, stride>>1);
+							return 1;
+						}
+					}
+					// test in-situ prepare
+					memcpy(dst, src, regionSize);
+					memset(dst+regionSize/2, seed&0xff, stride);
+					g.prepare(dst, dst, regionSize);
+					g.finish(dst, regionSize);
+					if(memcmp(dst, src, regionSize)) {
+						std::cout << "Prepare/finish in-situ failure: " << g.info().name << std::endl;
+						display_mem_diff(src, dst, regionSize/2);
+						return 1;
+					}
+					if(memcmp(dst+regionSize/2, rndFillCmp, stride)) {
+						std::cout << "Prepare/finish in-situ overflow: " << g.info().name << std::endl;
+						print_mem_region(dst+regionSize/2, 0, stride>>1);
+						return 1;
+					}
 				}
 			}
 			
@@ -245,8 +269,7 @@ int main(int argc, char** argv) {
 				const auto& g = gf[gi];
 				
 				const unsigned stride = g.info().stride;
-				//const unsigned regionSize = rounddown_to(REGION_SIZE, stride);
-				const unsigned regionSize = MAX_TEST_REGIONS * g.info().stride;
+				const unsigned regionSize = MAX_TEST_REGIONS * stride;
 				const std::vector<size_t> srcLenOffsets{0, 1, 2, 3, stride, stride+1, regionSize/2, regionSize/2+1, regionSize/2+stride, regionSize-stride, regionSize-1};
 				for(const auto& srcLenOffset : srcLenOffsets) {
 					size_t srcLen = regionSize - srcLenOffset;
@@ -573,40 +596,46 @@ int main(int argc, char** argv) {
 				// test mul
 				for(unsigned gi = 0; gi < gf.size(); gi++) {
 					const auto& g = gf[gi];
-					//const unsigned regionSize = rounddown_to(REGION_SIZE, g.info().stride);
-					const unsigned regionSize = MAX_TEST_REGIONS * g.info().stride;
-					if(verbose) std::cout << "  mul " << coeff << ": " << g.info().name << std::endl;
-					if(g.needPrepare()) {
-						g.prepare(tmp, src, regionSize);
-						g.mul(dst, tmp, regionSize, coeff, gfScratch[gi]);
-						g.finish(dst, regionSize);
-					} else {
+					for(const auto strideCount : regionStrides) {
+						const unsigned regionSize = strideCount * g.info().stride;
+						if(verbose) std::cout << "  mul " << coeff << ": " << g.info().name << std::endl;
 						memset(dst, seed&0xff, REGION_SIZE); // scramble, to ensure we're actually doing something
-						g.mul(dst, src, regionSize, coeff, gfScratch[gi]);
-					}
-					if(memcmp(dst, ref, regionSize)) {
-						std::cout << "Mul (" << coeff << ") failure: " << g.info().name << std::endl;
+						if(g.needPrepare()) {
+							g.prepare(tmp, src, regionSize);
+							g.mul(dst, tmp, regionSize, coeff, gfScratch[gi]);
+							g.finish(dst, regionSize);
+						} else {
+							g.mul(dst, src, regionSize, coeff, gfScratch[gi]);
+						}
+						if(memcmp(dst, ref, regionSize)) {
+							std::cout << "Mul (" << coeff << ") failure: " << g.info().name << std::endl;
+							
+							int from = display_mem_diff(ref, dst, regionSize/2);
+							int to = (std::min)(from+16, (int)regionSize/2);
+							std::cout << "\nSrc:\n";
+							print_mem_region(src, from, to);
+							return 1;
+						}
+						if(memcmp(dst+regionSize/2, rndFillCmp, g.info().stride)) {
+							std::cout << "Mul overflow: " << g.info().name << std::endl;
+							print_mem_region(dst+regionSize/2, 0, g.info().stride>>1);
+							return 1;
+						}
 						
-						int from = display_mem_diff(ref, dst, regionSize/2);
-						int to = (std::min)(from+16, (int)regionSize/2);
-						std::cout << "\nSrc:\n";
-						print_mem_region(src, from, to);
-						return 1;
-					}
-					
-					// test in-situ mul
-					if(g.needPrepare()) {
-						g.prepare(dst, src, regionSize);
-						g.mul(dst, dst, regionSize, coeff, gfScratch[gi]);
-						g.finish(dst, regionSize);
-					} else {
-						memcpy(dst, src, regionSize);
-						g.mul(dst, dst, regionSize, coeff, gfScratch[gi]);
-					}
-					if(memcmp(dst, ref, regionSize)) {
-						std::cout << "Mul in-situ (" << coeff << ") failure: " << g.info().name << std::endl;
-						display_mem_diff(ref, dst, regionSize/2);
-						return 1;
+						// test in-situ mul
+						if(g.needPrepare()) {
+							g.prepare(dst, src, regionSize);
+							g.mul(dst, dst, regionSize, coeff, gfScratch[gi]);
+							g.finish(dst, regionSize);
+						} else {
+							memcpy(dst, src, regionSize);
+							g.mul(dst, dst, regionSize, coeff, gfScratch[gi]);
+						}
+						if(memcmp(dst, ref, regionSize)) {
+							std::cout << "Mul in-situ (" << coeff << ") failure: " << g.info().name << std::endl;
+							display_mem_diff(ref, dst, regionSize/2);
+							return 1;
+						}
 					}
 				}
 				
@@ -617,35 +646,36 @@ int main(int argc, char** argv) {
 				// test mul_add
 				for(unsigned gi = 0; gi < gf.size(); gi++) {
 					const auto& g = gf[gi];
-					//const unsigned regionSize = rounddown_to(REGION_SIZE, g.info().stride);
-					const unsigned regionSize = MAX_TEST_REGIONS * g.info().stride;
-					if(verbose) std::cout << "  muladd " << coeff << ": " << g.info().name << std::endl;
-					g.prepare(dst, src2, regionSize);
-					g.prepare(tmp2, src2, regionSize);
-					if(g.needPrepare()) {
-						g.prepare(tmp, src, regionSize);
-						g.mul_add(dst, tmp, regionSize, coeff, gfScratch[gi]);
-						g.mul_add_pf(tmp2, tmp, regionSize, coeff, gfScratch[gi], dst);
-					} else {
-						g.mul_add(dst, src, regionSize, coeff, gfScratch[gi]);
-						g.mul_add_pf(tmp2, src, regionSize, coeff, gfScratch[gi], dst);
-					}
-					g.finish(dst, regionSize);
-					g.finish(tmp2, regionSize);
-					if(memcmp(dst, ref, regionSize)) {
-						std::cout << "Mul_add (" << coeff << ") failure: " << g.info().name << std::endl;
-						int from = display_mem_diff(ref, dst, regionSize/2);
-						int to = (std::min)(from+16, (int)regionSize/2);
-						std::cout << "\nTarget:\n";
-						print_mem_region(src2, from, to);
-						std::cout << "Src:\n";
-						print_mem_region(src, from, to);
-						return 1;
-					}
-					if(memcmp(tmp2, ref, regionSize)) {
-						std::cout << "Mul_add_pf (" << coeff << ") failure: " << g.info().name << std::endl;
-						display_mem_diff(ref, tmp2, regionSize/2);
-						return 1;
+					for(const auto strideCount : regionStrides) {
+						const unsigned regionSize = strideCount * g.info().stride;
+						if(verbose) std::cout << "  muladd " << coeff << ": " << g.info().name << std::endl;
+						g.prepare(dst, src2, regionSize);
+						g.prepare(tmp2, src2, regionSize);
+						if(g.needPrepare()) {
+							g.prepare(tmp, src, regionSize);
+							g.mul_add(dst, tmp, regionSize, coeff, gfScratch[gi]);
+							g.mul_add_pf(tmp2, tmp, regionSize, coeff, gfScratch[gi], dst);
+						} else {
+							g.mul_add(dst, src, regionSize, coeff, gfScratch[gi]);
+							g.mul_add_pf(tmp2, src, regionSize, coeff, gfScratch[gi], dst);
+						}
+						g.finish(dst, regionSize);
+						g.finish(tmp2, regionSize);
+						if(memcmp(dst, ref, regionSize)) {
+							std::cout << "Mul_add (" << coeff << ") failure: " << g.info().name << std::endl;
+							int from = display_mem_diff(ref, dst, regionSize/2);
+							int to = (std::min)(from+16, (int)regionSize/2);
+							std::cout << "\nTarget:\n";
+							print_mem_region(src2, from, to);
+							std::cout << "Src:\n";
+							print_mem_region(src, from, to);
+							return 1;
+						}
+						if(memcmp(tmp2, ref, regionSize)) {
+							std::cout << "Mul_add_pf (" << coeff << ") failure: " << g.info().name << std::endl;
+							display_mem_diff(ref, tmp2, regionSize/2);
+							return 1;
+						}
 					}
 				}
 			}
@@ -676,63 +706,64 @@ int main(int argc, char** argv) {
 					// we'll assume offset functionality works
 					for(unsigned gi = 0; gi < gf.size(); gi++) {
 						const auto& g = gf[gi];
-						//const unsigned regionSize = rounddown_to(REGION_SIZE, g.info().stride);
-						const unsigned regionSize = MAX_TEST_REGIONS * g.info().stride;
-						if(verbose) std::cout << "  " << g.info().name << std::endl;
-						
-						// regular muladd_multi
-						if(g.hasMultiMulAdd()) {
-							g.prepare(dst, src2, regionSize);
-							g.prepare(dstM[1], src2, regionSize);
-							if(g.needPrepare()) {
-								for(unsigned region=0; region<maxRegions; region++)
-									g.prepare(tmpM[region], srcM[region], regionSize);
-								g.mul_add_multi(maxRegions, 0, dst, (const void**)tmpM, regionSize, coeffs, gfScratch[gi]);
-								g.mul_add_multi_stridepf(maxRegions, REGION_SIZE, dstM[1], tmp, regionSize, coeffs, gfScratch[gi], tmp);
-							} else {
-								g.mul_add_multi(maxRegions, 0, dst, (const void**)srcM, regionSize, coeffs, gfScratch[gi]);
-								g.mul_add_multi_stridepf(maxRegions, REGION_SIZE, dstM[1], src, regionSize, coeffs, gfScratch[gi], src);
-							}
-							g.finish(dst, regionSize);
-							g.finish(dstM[1], regionSize);
-							if(memcmp(dst, ref, regionSize)) {
-								std::cout << "Mul_add_multi (" << maxRegions << ") failure: " << g.info().name << std::endl;
-								display_mem_diff(ref, dst, regionSize/2);
-								return 1;
-							}
-							if(memcmp(dstM[1], ref, regionSize)) {
-								std::cout << "Mul_add_multi_stridepf (" << maxRegions << ") failure: " << g.info().name << std::endl;
-								display_mem_diff(ref, dstM[1], regionSize/2);
-								return 1;
-							}
-						}
-						
-						for(unsigned blankRegions=0; blankRegions<3; blankRegions++) { // test packing with regions that are never written
-							if(blankRegions + maxRegions >= MAX_TEST_REGIONS) break;
+						for(const auto strideCount : regionStrides) {
+							const unsigned regionSize = strideCount * g.info().stride;
+							if(verbose) std::cout << "  " << g.info().name << std::endl;
 							
-							// packed muladd_multi
-							g.prepare(dst, src2, regionSize);
-							for(unsigned region = 0; region < maxRegions; region++)
-								g.prepare_packed(tmp, srcM[region], regionSize, regionSize, maxRegions+blankRegions, region, regionSize);
-							g.blkmac_packed(maxRegions+blankRegions, maxRegions, 1, dst, tmp, regionSize, coeffs, gfScratch[gi]);
-							g.finish(dst, regionSize);
-							if(memcmp(dst, ref, regionSize)) {
-								std::cout << "Blkmac_packed (" << maxRegions << "+" << blankRegions << ") failure: " << g.info().name << std::endl;
-								display_mem_diff(ref, dst, regionSize/2);
-								return 1;
+							// regular muladd_multi
+							if(g.hasMultiMulAdd()) {
+								g.prepare(dst, src2, regionSize);
+								g.prepare(dstM[1], src2, regionSize);
+								if(g.needPrepare()) {
+									for(unsigned region=0; region<maxRegions; region++)
+										g.prepare(tmpM[region], srcM[region], regionSize);
+									g.mul_add_multi(maxRegions, 0, dst, (const void**)tmpM, regionSize, coeffs, gfScratch[gi]);
+									g.mul_add_multi_stridepf(maxRegions, REGION_SIZE, dstM[1], tmp, regionSize, coeffs, gfScratch[gi], tmp);
+								} else {
+									g.mul_add_multi(maxRegions, 0, dst, (const void**)srcM, regionSize, coeffs, gfScratch[gi]);
+									g.mul_add_multi_stridepf(maxRegions, REGION_SIZE, dstM[1], src, regionSize, coeffs, gfScratch[gi], src);
+								}
+								g.finish(dst, regionSize);
+								g.finish(dstM[1], regionSize);
+								if(memcmp(dst, ref, regionSize)) {
+									std::cout << "Mul_add_multi (" << maxRegions << ") failure: " << g.info().name << std::endl;
+									display_mem_diff(ref, dst, regionSize/2);
+									return 1;
+								}
+								if(memcmp(dstM[1], ref, regionSize)) {
+									std::cout << "Mul_add_multi_stridepf (" << maxRegions << ") failure: " << g.info().name << std::endl;
+									display_mem_diff(ref, dstM[1], regionSize/2);
+									return 1;
+								}
 							}
 							
-							// packed muladd_multi with prefetch
-							// can't really test prefetch functionality, so just test it like above
-							g.prepare(dst, src2, regionSize);
-							for(unsigned region = 0; region < maxRegions; region++)
-								g.prepare_packed(tmp, srcM[region], regionSize, regionSize, maxRegions+blankRegions, region, regionSize);
-							g.blkmac_packpf(maxRegions+blankRegions, maxRegions, 1, dst, tmp, regionSize, coeffs, gfScratch[gi], tmp, tmp2 /*prefetch - any memory will do*/);
-							g.finish(dst, regionSize);
-							if(memcmp(dst, ref, regionSize)) {
-								std::cout << "Blkmac_packpf (" << maxRegions << "+" << blankRegions << ") failure: " << g.info().name << std::endl;
-								display_mem_diff(ref, dst, regionSize/2);
-								return 1;
+							for(unsigned blankRegions=0; blankRegions<3; blankRegions++) { // test packing with regions that are never written
+								if(blankRegions + maxRegions >= MAX_TEST_REGIONS) break;
+								
+								// packed muladd_multi
+								g.prepare(dst, src2, regionSize);
+								for(unsigned region = 0; region < maxRegions; region++)
+									g.prepare_packed(tmp, srcM[region], regionSize, regionSize, maxRegions+blankRegions, region, regionSize);
+								g.blkmac_packed(maxRegions+blankRegions, maxRegions, 1, dst, tmp, regionSize, coeffs, gfScratch[gi]);
+								g.finish(dst, regionSize);
+								if(memcmp(dst, ref, regionSize)) {
+									std::cout << "Blkmac_packed (" << maxRegions << "+" << blankRegions << ") failure: " << g.info().name << std::endl;
+									display_mem_diff(ref, dst, regionSize/2);
+									return 1;
+								}
+								
+								// packed muladd_multi with prefetch
+								// can't really test prefetch functionality, so just test it like above
+								g.prepare(dst, src2, regionSize);
+								for(unsigned region = 0; region < maxRegions; region++)
+									g.prepare_packed(tmp, srcM[region], regionSize, regionSize, maxRegions+blankRegions, region, regionSize);
+								g.blkmac_packpf(maxRegions+blankRegions, maxRegions, 1, dst, tmp, regionSize, coeffs, gfScratch[gi], tmp, tmp2 /*prefetch - any memory will do*/);
+								g.finish(dst, regionSize);
+								if(memcmp(dst, ref, regionSize)) {
+									std::cout << "Blkmac_packpf (" << maxRegions << "+" << blankRegions << ") failure: " << g.info().name << std::endl;
+									display_mem_diff(ref, dst, regionSize/2);
+									return 1;
+								}
 							}
 						}
 					}
@@ -754,52 +785,70 @@ int main(int argc, char** argv) {
 				// we'll assume offset functionality works
 				for(unsigned gi = 0; gi < gf.size(); gi++) {
 					const auto& g = gf[gi];
-					//const unsigned regionSize = rounddown_to(REGION_SIZE, g.info().stride);
-					const unsigned regionSize = MAX_TEST_REGIONS * g.info().stride;
-					if(verbose) std::cout << "  " << g.info().name << std::endl;
-					
-					// regular add_multi
-					memcpy(dst, src2, regionSize);
-					g.add_multi(maxRegions, 0, dst, (const void**)srcM, regionSize);
-					if(memcmp(dst, ref, regionSize)) {
-						std::cout << "Add_multi (" << maxRegions << ") failure: " << g.info().name << std::endl;
-						int from = display_mem_diff(ref, dst, regionSize/2);
-						int to = (std::min)(from+16, (int)regionSize/2);
-						std::cout << "\nTarget:\n";
-						print_mem_region(src2, from, to);
-						for(unsigned rgn = 0; rgn < maxRegions; rgn++) {
-							std::cout << "Src" << rgn << "\n";
-							print_mem_region(srcM[rgn], from, to);
-						}
-						return 1;
-					}
-					
-					// packed add_multi
-					for(unsigned blankRegions=0; blankRegions<3; blankRegions++) {
-						if(blankRegions + maxRegions >= MAX_TEST_REGIONS) break;
+					const unsigned stride = g.info().stride;
+					for(const auto strideCount : regionStrides) {
+						const unsigned regionSize = strideCount * stride;
+						if(verbose) std::cout << "  " << g.info().name << std::endl;
 						
-						g.prepare(dst, src2, regionSize);
-						for(unsigned region = 0; region < maxRegions; region++)
-							g.prepare_packed(tmp, srcM[region], regionSize, regionSize, maxRegions+blankRegions, region, regionSize);
-						g.add_multi_packed(maxRegions+blankRegions, maxRegions, dst, tmp, regionSize);
-						g.finish(dst, regionSize);
+						// regular add_multi
+						memcpy(dst, src2, regionSize);
+						memset(dst+regionSize/2, seed&0xff, stride);
+						g.add_multi(maxRegions, 0, dst, (const void**)srcM, regionSize);
 						if(memcmp(dst, ref, regionSize)) {
-							std::cout << "Add_multi_packed (" << maxRegions << "+" << blankRegions << ") failure: " << g.info().name << std::endl;
-							display_mem_diff(ref, dst, regionSize/2);
+							std::cout << "Add_multi (" << maxRegions << ") failure: " << g.info().name << std::endl;
+							int from = display_mem_diff(ref, dst, regionSize/2);
+							int to = (std::min)(from+16, (int)regionSize/2);
+							std::cout << "\nTarget:\n";
+							print_mem_region(src2, from, to);
+							for(unsigned rgn = 0; rgn < maxRegions; rgn++) {
+								std::cout << "Src" << rgn << "\n";
+								print_mem_region(srcM[rgn], from, to);
+							}
+							return 1;
+						}
+						if(memcmp(dst+regionSize/2, rndFillCmp, stride)) {
+							std::cout << "Add_multi overflow: " << g.info().name << std::endl;
+							print_mem_region(dst+regionSize/2, 0, stride>>1);
 							return 1;
 						}
 						
-						// packed add_multi with prefetch
-						// can't really test prefetch functionality, so just test it like above
-						g.prepare(dst, src2, regionSize);
-						for(unsigned region = 0; region < maxRegions; region++)
-							g.prepare_packed(tmp, srcM[region], regionSize, regionSize, maxRegions+blankRegions, region, regionSize);
-						g.add_multi_packpf(maxRegions+blankRegions, maxRegions, dst, tmp, regionSize, tmp, tmp2 /*prefetch - any memory will do*/);
-						g.finish(dst, regionSize);
-						if(memcmp(dst, ref, regionSize)) {
-							std::cout << "Add_multi_packpf (" << maxRegions << "+" << blankRegions << ") failure: " << g.info().name << std::endl;
-							display_mem_diff(ref, dst, regionSize/2);
-							return 1;
+						// packed add_multi
+						for(unsigned blankRegions=0; blankRegions<3; blankRegions++) {
+							if(blankRegions + maxRegions >= MAX_TEST_REGIONS) break;
+							
+							g.prepare(dst, src2, regionSize);
+							for(unsigned region = 0; region < maxRegions; region++)
+								g.prepare_packed(tmp, srcM[region], regionSize, regionSize, maxRegions+blankRegions, region, regionSize);
+							g.add_multi_packed(maxRegions+blankRegions, maxRegions, dst, tmp, regionSize);
+							g.finish(dst, regionSize);
+							if(memcmp(dst, ref, regionSize)) {
+								std::cout << "Add_multi_packed (" << maxRegions << "+" << blankRegions << ") failure: " << g.info().name << std::endl;
+								display_mem_diff(ref, dst, regionSize/2);
+								return 1;
+							}
+							if(memcmp(dst+regionSize/2, rndFillCmp, stride)) {
+								std::cout << "Add_multi_packed overflow: " << g.info().name << std::endl;
+								print_mem_region(dst+regionSize/2, 0, stride>>1);
+								return 1;
+							}
+							
+							// packed add_multi with prefetch
+							// can't really test prefetch functionality, so just test it like above
+							g.prepare(dst, src2, regionSize);
+							for(unsigned region = 0; region < maxRegions; region++)
+								g.prepare_packed(tmp, srcM[region], regionSize, regionSize, maxRegions+blankRegions, region, regionSize);
+							g.add_multi_packpf(maxRegions+blankRegions, maxRegions, dst, tmp, regionSize, tmp, tmp2 /*prefetch - any memory will do*/);
+							g.finish(dst, regionSize);
+							if(memcmp(dst, ref, regionSize)) {
+								std::cout << "Add_multi_packpf (" << maxRegions << "+" << blankRegions << ") failure: " << g.info().name << std::endl;
+								display_mem_diff(ref, dst, regionSize/2);
+								return 1;
+							}
+							if(memcmp(dst+regionSize/2, rndFillCmp, stride)) {
+								std::cout << "Add_multi_packpf overflow: " << g.info().name << std::endl;
+								print_mem_region(dst+regionSize/2, 0, stride>>1);
+								return 1;
+							}
 						}
 					}
 				}
