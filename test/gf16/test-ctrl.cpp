@@ -9,6 +9,7 @@
 #include "controller.h"
 #include "controller_cpu.h"
 #include "controller_ocl.h"
+#include "cpu_topology.h"
 #include "gfmat_coeff.h"
 #include <iostream>
 #include <stdio.h>
@@ -207,6 +208,155 @@ static void run_test(struct testProps test IF_LIBUV(, std::function<void()> cb))
 	// TODO: test re-using PAR2 for multiple passes
 }
 
+static void test_l3_batch_sizing() {
+	size_t l2 = 0, l3 = 0;
+	detect_cpu_cache_sizes(l2, l3);
+	if(l3 < 1024 * 1024) return; // skip sizing assertions when L3 is undetectable or tiny
+	
+	// Choose a slice size where 4 outputs fit inside l3/2, but 2*12*slice exceeds l3/2
+	size_t sliceSize = (l3 / 8) & ~(size_t)4095;
+	if(sliceSize < 4096) return;
+	
+	// 1. Auto batch size shrinks when memProcessing <= l3/2 and restores when memProcessing > l3/2
+	{
+		PAR2ProcCPU cpu(IF_LIBUV(loop,) 2);
+		cpu.setSliceSize(sliceSize);
+		if(!cpu.init(GF16_AUTO, 0)) {
+			std::cerr << "L3 batch sizing test: init failed" << std::endl;
+			exit(1);
+		}
+		unsigned defaultBatch = cpu.getInputBatchSize();
+		
+		std::vector<uint16_t> smallOuts(4, 1);
+		if(!cpu.setRecoverySlices(smallOuts.size(), smallOuts.data())) {
+			std::cerr << "L3 batch sizing test: setRecoverySlices(small) failed" << std::endl;
+			exit(1);
+		}
+		unsigned shrunkBatch = cpu.getInputBatchSize();
+		if(shrunkBatch >= defaultBatch || shrunkBatch < 2) {
+			std::cerr << "L3 batch sizing test: expected shrunk batch in [2, " << defaultBatch << "), got " << shrunkBatch << std::endl;
+			exit(1);
+		}
+		
+		// Exceeding l3/2 outputs must restore defaultBatch so DRAM-bound passes do not regress
+		unsigned manyOutCount = (unsigned)(l3 / sliceSize) + 2;
+		std::vector<uint16_t> manyOuts(manyOutCount, 1);
+		cpu.freeProcessingMem();
+		if(!cpu.setRecoverySlices(manyOuts.size(), manyOuts.data())) {
+			std::cerr << "L3 batch sizing test: setRecoverySlices(many) failed" << std::endl;
+			exit(1);
+		}
+		if(cpu.getInputBatchSize() != defaultBatch) {
+			std::cerr << "L3 batch sizing test: expected default batch " << defaultBatch << " for DRAM-bound outputs, got " << cpu.getInputBatchSize() << std::endl;
+			exit(1);
+		}
+		
+		// Explicit inputGrouping must never be overridden
+		PAR2ProcCPU cpuExplicit(IF_LIBUV(loop,) 2);
+		cpuExplicit.setSliceSize(sliceSize);
+		if(!cpuExplicit.init(GF16_AUTO, 12)) {
+			std::cerr << "L3 batch sizing test: explicit init failed" << std::endl;
+			exit(1);
+		}
+		if(!cpuExplicit.setRecoverySlices(smallOuts.size(), smallOuts.data())) {
+			std::cerr << "L3 batch sizing test: explicit setRecoverySlices failed" << std::endl;
+			exit(1);
+		}
+		if(cpuExplicit.getInputBatchSize() != 12) {
+			std::cerr << "L3 batch sizing test: explicit batch 12 was overridden to " << cpuExplicit.getInputBatchSize() << std::endl;
+			exit(1);
+		}
+		
+		cpu.deinit();
+		cpuExplicit.deinit();
+#ifdef USE_LIBUV
+		uv_run(loop, UV_RUN_DEFAULT);
+#endif
+	}
+	
+	// 2. End-to-end correctness check with L3-shrunk auto batch size
+	{
+		const unsigned numIn = 6, numOut = 4;
+		std::vector<std::vector<uint16_t>> inBufs(numIn, std::vector<uint16_t>(sliceSize / 2));
+		std::vector<std::vector<uint16_t>> outBufs(numOut, std::vector<uint16_t>(sliceSize / 2, 0));
+		std::vector<uint16_t> refOut(sliceSize / 2, 0);
+		for(unsigned r = 0; r < numIn; r++) {
+			for(size_t i = 0; i < sliceSize / 2; i++)
+				inBufs[r][i] = (uint16_t)((r * 131 + i * 17 + 7) & 0xffff);
+		}
+		uint16_t outs[numOut] = {0, 1, 5, 19};
+		for(unsigned r = 0; r < numIn; r++) {
+			uint16_t coeff = gfmat_coeff(r, outs[2]);
+			for(size_t i = 0; i < sliceSize / 2; i++)
+				refOut[i] ^= gf16_mul_le(inBufs[r][i], coeff);
+		}
+		
+		PAR2Proc proc;
+		PAR2ProcCPU cpu(IF_LIBUV(loop,) 2);
+		std::vector<struct PAR2ProcBackendAlloc> backends{{&cpu, 0, sliceSize}};
+#ifdef USE_LIBUV
+		unsigned curIn = 0;
+		bool done = false;
+		auto feed = [&](unsigned) {
+			while(curIn < numIn) {
+				if(!proc.addInput(inBufs[curIn].data(), sliceSize, (uint16_t)curIn, false, nullptr))
+					break;
+				curIn++;
+			}
+			if(curIn == numIn) {
+				curIn++;
+				proc.endInput([&]() {
+					auto rem = std::make_shared<unsigned>(numOut);
+					for(unsigned o = 0; o < numOut; o++) {
+						proc.getOutput(o, outBufs[o].data(), [&, o, rem](bool ok) {
+							if(!ok) {
+								std::cerr << "L3 batch sizing test: checksum failed for output " << o << std::endl;
+								exit(1);
+							}
+							if(--(*rem) == 0) {
+								proc.deinit([&]() { done = true; });
+							}
+						});
+					}
+				});
+			}
+		};
+		proc.init(sliceSize, backends, feed);
+#else
+		proc.init(sliceSize, backends);
+#endif
+		if(!cpu.init(GF16_AUTO, 0) || !proc.setRecoverySlices(numOut, outs)) {
+			std::cerr << "L3 batch sizing test: e2e init failed" << std::endl;
+			exit(1);
+		}
+#ifdef USE_LIBUV
+		feed(0);
+		uv_run(loop, UV_RUN_DEFAULT);
+		if(!done) {
+			std::cerr << "L3 batch sizing test: libuv loop ended early" << std::endl;
+			exit(1);
+		}
+#else
+		for(unsigned r = 0; r < numIn; r++) {
+			proc.waitForAdd();
+			proc.addInput(inBufs[r].data(), sliceSize, (uint16_t)r, false);
+		}
+		proc.endInput().wait();
+		for(unsigned o = 0; o < numOut; o++) {
+			if(!proc.getOutput(o, outBufs[o].data()).get()) {
+				std::cerr << "L3 batch sizing test: checksum failed for output " << o << std::endl;
+				exit(1);
+			}
+		}
+		proc.deinit();
+#endif
+		if(memcmp(outBufs[2].data(), refOut.data(), sliceSize) != 0) {
+			std::cerr << "L3 batch sizing test: output mismatch" << std::endl;
+			exit(1);
+		}
+	}
+}
+
 static void show_help() {
 	std::cout << "test-ctrl [-v] [-f] [-p[c][g]]" << std::endl;
 	exit(0);
@@ -341,6 +491,10 @@ int real_main(int argc, char** argv) {
 		run_test(test IF_LIBUV(, testRunner));
 		return true;
 	};
+	
+	if(useCpu && !useOcl) {
+		test_l3_batch_sizing();
+	}
 	
 #ifdef USE_LIBUV
 	testRunner();

@@ -1,4 +1,5 @@
 #include "controller_cpu.h"
+#include "cpu_topology.h"
 #include "../src/platform.h"
 #include "gfmat_coeff.h"
 #include <cassert>
@@ -15,8 +16,9 @@ PAR2ProcCPUStaging::~PAR2ProcCPUStaging() {
 
 /** initialization **/
 PAR2ProcCPU::PAR2ProcCPU(IF_LIBUV(uv_loop_t* _loop,) int stagingAreas)
-: IPAR2ProcBackend(IF_LIBUV(_loop)), sliceSize(0), numThreads(0), gf(NULL), staging(stagingAreas), memProcessing(NULL), transferThread(PAR2ProcCPU::transfer_slice, this) {
+: IPAR2ProcBackend(IF_LIBUV(_loop)), sliceSize(0), numThreads(0), gf(NULL), staging(stagingAreas), autoInputBatchSize(true), explicitMinInBatchSize(0), defaultInputBatchSize(12), domainL2Size(0), domainL3Size(0), memProcessing(NULL), transferThread(PAR2ProcCPU::transfer_slice, this) {
 	
+	detect_cpu_cache_sizes(domainL2Size, domainL3Size);
 	// default number of threads = number of CPUs available
 	setNumThreads(-1);
 	transferThread.name = "gf_transfer";
@@ -62,13 +64,13 @@ bool PAR2ProcCPU::init(Galois16Methods method, unsigned _inputGrouping, size_t _
 	chunkLen = _chunkLen ? _chunkLen : info.idealChunkSize;
 	alignment = info.alignment;
 	stride = info.stride;
-	inputBatchSize = _inputGrouping;
-	if(!inputBatchSize) {
-		// round 12 to nearest idealInputMultiple
-		inputBatchSize = (12 + info.idealInputMultiple/2);
-		inputBatchSize -= inputBatchSize % info.idealInputMultiple;
-		if(inputBatchSize < info.idealInputMultiple) inputBatchSize = info.idealInputMultiple;
-	}
+	autoInputBatchSize = (_inputGrouping == 0);
+	explicitMinInBatchSize = 0;
+	// round 12 to nearest idealInputMultiple
+	defaultInputBatchSize = (12 + info.idealInputMultiple/2);
+	defaultInputBatchSize -= defaultInputBatchSize % info.idealInputMultiple;
+	if(defaultInputBatchSize < info.idealInputMultiple) defaultInputBatchSize = info.idealInputMultiple;
+	inputBatchSize = _inputGrouping ? _inputGrouping : defaultInputBatchSize;
 	minInBatchSize = inputBatchSize;
 	
 	alignedSliceSize = gf->alignToStride(sliceSize) + stride; // add extra stride, because checksum requires an extra block
@@ -143,11 +145,71 @@ bool PAR2ProcCPU::setCurrentSliceSize(size_t newSliceSize) {
 	return ret;
 }
 
+void PAR2ProcCPU::setMinInputBatchSize(unsigned size) {
+	explicitMinInBatchSize = size;
+	minInBatchSize = size ? MIN(size, inputBatchSize) : inputBatchSize;
+}
+
+bool PAR2ProcCPU::updateAutoInputBatchSize(unsigned numOutputs) {
+	if(!autoInputBatchSize || !gf || !numOutputs || !sliceSize || staging.empty())
+		return true;
+	if(stagingActiveCount_get() != 0 || currentStagingInputs != 0)
+		return true;
+	
+	const Galois16MethodInfo& info = gf->info();
+	unsigned target = defaultInputBatchSize;
+	size_t l3 = domainL3Size;
+	size_t l2 = domainL2Size;
+	size_t effSlice = currentSliceSize ? currentSliceSize : sliceSize;
+	if(l3 > 0 && effSlice > 0 && (size_t)numOutputs <= l3 / effSlice) {
+		size_t memProc = (size_t)numOutputs * effSlice;
+		// Only shrink batch size when output accumulation fits in half of L3.
+		// Once memProcessing exceeds L3, shrinking inputBatchSize increases DRAM passes.
+		if(memProc <= l3 / 2) {
+			size_t stagingBudget = l3 / 2;
+			size_t perInputStaging = staging.size() * effSlice;
+			size_t maxB = perInputStaging ? (stagingBudget / perInputStaging) : target;
+			
+			// Keep per-thread active input chunk within L2 when L2 is known
+			if(l2 > 0 && chunkLen > 0 && l2 >= chunkLen * 2) {
+				size_t l2MaxB = l2 / chunkLen;
+				if(l2MaxB < maxB) maxB = l2MaxB;
+			}
+			
+			if(maxB < target) {
+				unsigned mult = info.idealInputMultiple;
+				unsigned chosen;
+				if(maxB >= mult) {
+					chosen = (unsigned)(maxB - (maxB % mult));
+				} else if(mult > 1 && maxB >= mult / 2 && mult / 2 >= 2) {
+					chosen = mult / 2;
+				} else {
+					chosen = (unsigned)maxB;
+				}
+				if(chosen < 2) chosen = 2;
+				if(chosen > target) chosen = target;
+				target = chosen;
+			}
+		}
+	}
+	
+	if(target != inputBatchSize) {
+		inputBatchSize = target;
+		minInBatchSize = explicitMinInBatchSize ? MIN(explicitMinInBatchSize, inputBatchSize) : inputBatchSize;
+		if(staging[0].src)
+			return reallocMemInput();
+	}
+	return true;
+}
+
 bool PAR2ProcCPU::setRecoverySlices(unsigned numSlices, const uint16_t* exponents) {
 	// TODO: consider throwing if numSlices > previously set, or some mechanism to resize buffer
 	
 	outputExponents.clear();
 	if(!numSlices) return true;
+	
+	if(!updateAutoInputBatchSize(numSlices))
+		return false;
 	
 	outputExponents.resize(numSlices, 1); // default to 1 to bypass output==0 add shortcut (if we're going with custom coeffs)
 	if(exponents)
