@@ -14,6 +14,8 @@
 #endif
 static HEDLEY_ALWAYS_INLINE void md5_process_block_x2_scalar(uint32_t* state, const uint8_t* const* HEDLEY_RESTRICT data, size_t offset) {
 	UNUSED(offset);
+	const uint8_t* in0 = data[0];
+	const uint8_t* in1 = data[1];
 	uint32_t A1 = state[0];
 	uint32_t B1 = state[1];
 	uint32_t C1 = state[2];
@@ -199,7 +201,9 @@ static HEDLEY_ALWAYS_INLINE void md5_process_block_x2_scalar(uint32_t* state, co
 	: [A1]"+&r"(A1), [B1]"+&r"(B1), [C1]"+&r"(C1), [D1]"+&r"(D1),
 	  [A2]"+&r"(A2), [B2]"+&r"(B2), [C2]"+&r"(C2), [D2]"+&r"(D2),
 	  [TMP1]"=&r"(tmp1), [TMP2]"=&r"(tmp2)
-	: [i0]"r"(data[0]), [i1]"r"(data[1])
+	: [i0]"r"(in0), [i1]"r"(in1),
+	  "m"(*(const uint8_t (*)[64])in0),
+	  "m"(*(const uint8_t (*)[64])in1)
 	:
 	);
 	state[0] += A1;
