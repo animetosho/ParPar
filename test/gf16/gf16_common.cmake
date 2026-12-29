@@ -150,6 +150,12 @@ if(ENABLE_GF16_POW)
 	add_compile_definitions(PARPAR_POW_SUPPORT=1)
 endif()
 
+if(NOT USE_LIBUV)
+	find_package(Threads REQUIRED)
+	target_link_libraries(gf16_ctl Threads::Threads)
+	target_link_libraries(gf16_inv Threads::Threads)
+endif()
+
 if(MSVC)
 	if(IS_X86)
 		set_source_files_properties(${GF16_DIR}/gf_add_avx2.cpp PROPERTIES COMPILE_OPTIONS /arch:AVX2)
