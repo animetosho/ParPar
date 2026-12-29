@@ -105,7 +105,8 @@ static HEDLEY_ALWAYS_INLINE void md5_process_block_scalar(uint32_t* HEDLEY_RESTR
 		ROUND_F(B, B, C, D, A, "%w[cache3]", "k1", "ldp %[k0], %[k1], [%[kM], #" STR(kr) "]", 10, "") \
 	: ASM_PARAMS("+&r"), [cache2]"=&r"(cache[i2]), [cache3]"=&r"(cache[i3]), [cache4]"=&r"(cache[i4]), [cache5]"=&r"(cache[i5]) \
 	: [in2]"Q"(_in[i2]), [in4]"Q"(_in[i4]), [kM]"r"(md5_constants_aarch64), \
-	  [cache0]"r"(cache[i0]), [cache1]"r"(cache[i1]) \
+	  [cache0]"r"(cache[i0]), [cache1]"r"(cache[i1]), \
+	  "m"(*(const uint32_t (*)[16])_in) \
 	:);
 	
 #define RG4(i0, i1, i2, i3, kr) \
@@ -148,7 +149,8 @@ static HEDLEY_ALWAYS_INLINE void md5_process_block_scalar(uint32_t* HEDLEY_RESTR
 	: ASM_PARAMS("=&r"), [cache0]"=&r"(cache[0]), [cache1]"=&r"(cache[1]), [cache2]"=&r"(cache[2]), [cache3]"=&r"(cache[3]), [cache4]"=&r"(cache[4]), [cache5]"=&r"(cache[5])
 	: [in0]"Q"(_in[0]), [in2]"Q"(_in[2]), [in4]"Q"(_in[4]),
 		[kM]"r"(md5_constants_aarch64),
-		[IA]"r"(state[0]), [IB]"r"(state[1]), [IC]"r"(state[2]), [ID]"r"(state[3])
+		[IA]"r"(state[0]), [IB]"r"(state[1]), [IC]"r"(state[2]), [ID]"r"(state[3]),
+		"m"(*(const uint32_t (*)[16])_in)
 	:);
 	
 	RF4( 4,  5,  6,  7,  8,  9,   32)
@@ -163,7 +165,8 @@ static HEDLEY_ALWAYS_INLINE void md5_process_block_scalar(uint32_t* HEDLEY_RESTR
 		"add %w[A], %w[A], %w[cacheN]\n"
 	: ASM_PARAMS("+&r"), [cache2]"=&r"(cache[14]), [cache3]"=&r"(cache[15])
 	: [in14]"Q"(_in[14]), [kM]"r"(md5_constants_aarch64),
-	  [cache0]"r"(cache[12]), [cache1]"r"(cache[13]), [cacheN]"r"(cache[1])
+	  [cache0]"r"(cache[12]), [cache1]"r"(cache[13]), [cacheN]"r"(cache[1]),
+	  "m"(*(const uint32_t (*)[16])_in)
 	:);
 	
 	RG4(  6, 11,  0, 5,    80)
